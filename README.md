@@ -1,4 +1,4 @@
-# Netcrowd
+﻿# Netcrowd
 
 Simulador multiagente em NetLogo para uma plataforma de microtarefas em crowdsourcing.
 
@@ -57,4 +57,4 @@ O README original estava funcional, mas continha typos e pouca estrutura. Esta v
 
 ## Licença
 
-O repositório ainda não possui um arquivo de licença. Até que uma licença seja adicionada, o modelo permanece protegido pelos direitos autorais do autor e não deve ser considerado software de código aberto.
+Este projeto está licenciado sob a GNU General Public License v3.0 (GPLv3). Consulte `LICENSE` para os termos completos.
