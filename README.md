@@ -1,60 +1,98 @@
-﻿# Netcrowd
+# Netcrowd
 
 Simulador multiagente em NetLogo para uma plataforma de microtarefas em crowdsourcing.
 
-O simulador foi apresentado na 16th International Conference on Information Systems and Technology Management (CONTECSI), em 29 de maio de 2019, em São Paulo, Brasil.
+O simulador foi apresentado na **16th International Conference on Information Systems and Technology Management (CONTECSI)**, em 29 de maio de 2019, em São Paulo, Brasil.
 
-## Sobre o projeto
+## Status
 
-O repositório contém um único modelo NetLogo:
+Estado atual: **modelo NetLogo preservado**.
 
-- `Netcrowd_CONTECSI_2019.nlogo`
+O projeto possui:
 
-O modelo define trabalhadores, tarefas e links direcionados entre tarefas. A simulação possui procedimentos principais `setup` e `go`, além de parâmetros e visualizações configurados na interface do NetLogo.
+- modelo principal `Netcrowd_CONTECSI_2019.nlogo`;
+- procedimentos principais `setup` e `go`;
+- simulação de trabalhadores, tarefas e links direcionados entre tarefas;
+- parâmetros e visualizações configurados na interface do NetLogo;
+- licença GPLv3.
+
+Não há código JavaScript, Java, Python, testes automatizados ou pipeline de build neste repositório.
 
 ## Tecnologia
 
 - NetLogo 6.0.4.
 
-## Como executar no NetLogo Desktop
+## Como Executar No NetLogo Desktop
 
-1. Instale o NetLogo: https://ccl.northwestern.edu/netlogo/.
-2. Abra o arquivo `Netcrowd_CONTECSI_2019.nlogo`.
+1. Instale o NetLogo:
+
+```text
+https://ccl.northwestern.edu/netlogo/
+```
+
+2. Abra o arquivo:
+
+```text
+Netcrowd_CONTECSI_2019.nlogo
+```
+
 3. Execute `setup`.
 4. Execute `go` para iniciar ou avançar a simulação.
 
-## Como executar no NetLogo Web
+## Como Executar No NetLogo Web
 
-1. Acesse https://netlogoweb.org/.
-2. Faça upload do arquivo `Netcrowd_CONTECSI_2019.nlogo`.
+1. Acesse:
+
+```text
+https://netlogoweb.org/
+```
+
+2. Faça upload do arquivo:
+
+```text
+Netcrowd_CONTECSI_2019.nlogo
+```
+
 3. Execute o modelo pelo navegador.
 
-Compatibilidade no NetLogo Web pode variar conforme recursos usados pelo modelo e pela versão do NetLogo.
+A compatibilidade no NetLogo Web pode variar conforme os recursos usados pelo modelo e pela versão do NetLogo.
 
-## Estrutura do projeto
+## Estrutura
 
 ```text
 netcrowd/
 |-- Netcrowd_CONTECSI_2019.nlogo
+|-- LICENSE
 `-- README.md
 ```
 
-## Como citar
+## Arquivos Principais
 
-Bertassi, E. (2019). *Netcrowd - A Multiagent-Based Simulator of a Microtask Crowdsourcing Platform* (Version 1.0) [Source Code]. Retrieved from https://github.com/bertassi/netcrowd.
+| Arquivo | Função |
+| --- | --- |
+| `Netcrowd_CONTECSI_2019.nlogo` | Modelo principal da simulação. |
+| `LICENSE` | Licença do projeto. |
 
-## Estado atual
+## Como Citar
 
-O README original estava funcional, mas continha typos e pouca estrutura. Esta versão corrige a descrição, informa a versão do NetLogo registrada no modelo e explicita o fluxo básico de execução.
+```text
+Bertassi, E. (2019). Netcrowd - A Multiagent-Based Simulator of a Microtask Crowdsourcing Platform (Version 1.0) [Source Code]. Retrieved from https://github.com/bertassi/netcrowd.
+```
 
-## Próximos passos sugeridos
+## Limitações Conhecidas
 
-- Adicionar resumo dos parâmetros de simulação;
-- documentar métricas e gráficos gerados pelo modelo;
-- incluir um exemplo de cenário e resultados esperados;
-- confirmar compatibilidade com versões mais recentes do NetLogo;
-- definir licença do projeto.
+- A compatibilidade com versões mais recentes do NetLogo deve ser confirmada.
+- A execução no NetLogo Web pode variar conforme recursos usados pelo modelo.
+- Não há documentação detalhada sobre todos os parâmetros, métricas e gráficos.
+- Não há testes automatizados.
+
+## Pendências
+
+- Adicionar resumo dos parâmetros de simulação.
+- Documentar métricas e gráficos gerados pelo modelo.
+- Incluir exemplo de cenário e resultados esperados.
+- Confirmar compatibilidade com versões recentes do NetLogo.
 
 ## Licença
 
-Este projeto está licenciado sob a GNU General Public License v3.0 (GPLv3). Consulte `LICENSE` para os termos completos.
+Este projeto está licenciado sob a GNU General Public License v3.0. Consulte `LICENSE`.
