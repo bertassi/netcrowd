@@ -1,98 +1,47 @@
 # Netcrowd
 
-Simulador multiagente em NetLogo para uma plataforma de microtarefas em crowdsourcing.
+Simulador multiagente em NetLogo para uma plataforma de microtarefas em crowdsourcing. Modela trabalhadores, tarefas e links direcionados dos trabalhadores às tarefas, com parâmetros, monitores e gráficos configurados na interface.
 
 O simulador foi apresentado na **16th International Conference on Information Systems and Technology Management (CONTECSI)**, em 29 de maio de 2019, em São Paulo, Brasil.
 
-## Status
+Para acompanhar o trabalho, consulte [control/STATUS.md](control/STATUS.md).
 
-Estado atual: **modelo NetLogo preservado**.
+## Como executar no NetLogo Desktop
 
-O projeto possui:
+O arquivo registra a versão **NetLogo 6.0.4**.
 
-- modelo principal `Netcrowd_CONTECSI_2019.nlogo`;
-- procedimentos principais `setup` e `go`;
-- simulação de trabalhadores, tarefas e links direcionados entre tarefas;
-- parâmetros e visualizações configurados na interface do NetLogo;
-- licença GPLv3.
+1. Instale o NetLogo a partir de <https://ccl.northwestern.edu/netlogo/>.
+2. Abra [src/Netcrowd_CONTECSI_2019.nlogo](src/Netcrowd_CONTECSI_2019.nlogo).
+3. Clique em **Setup** (`setup`) para inicializar.
+4. Clique em **Execute** (`go`, contínuo) ou **Step** (`go`, um passo).
 
-Não há código JavaScript, Java, Python, testes automatizados ou pipeline de build neste repositório.
+## Carregar no NetLogo Web
 
-## Tecnologia
-
-- NetLogo 6.0.4.
-
-## Como Executar No NetLogo Desktop
-
-1. Instale o NetLogo:
-
-```text
-https://ccl.northwestern.edu/netlogo/
-```
-
-2. Abra o arquivo:
-
-```text
-Netcrowd_CONTECSI_2019.nlogo
-```
-
-3. Execute `setup`.
-4. Execute `go` para iniciar ou avançar a simulação.
-
-## Como Executar No NetLogo Web
-
-1. Acesse:
-
-```text
-https://netlogoweb.org/
-```
-
-2. Faça upload do arquivo:
-
-```text
-Netcrowd_CONTECSI_2019.nlogo
-```
-
-3. Execute o modelo pelo navegador.
-
-A compatibilidade no NetLogo Web pode variar conforme os recursos usados pelo modelo e pela versão do NetLogo.
+1. Acesse <https://netlogoweb.org/>.
+2. Faça upload de `src/Netcrowd_CONTECSI_2019.nlogo`.
 
 ## Estrutura
 
 ```text
 netcrowd/
-|-- Netcrowd_CONTECSI_2019.nlogo
+|-- AGENTS.md
+|-- CLAUDE.md
 |-- LICENSE
-`-- README.md
+|-- README.md
+|-- control/
+|   `-- STATUS.md
+`-- src/
+    `-- Netcrowd_CONTECSI_2019.nlogo
 ```
 
-## Arquivos Principais
+O modelo reúne código, interface, formas e a aba Info no mesmo arquivo `.nlogo`. Não há pipeline de build nem suíte de testes automatizados; a execução é feita no NetLogo.
 
-| Arquivo | Função |
-| --- | --- |
-| `Netcrowd_CONTECSI_2019.nlogo` | Modelo principal da simulação. |
-| `LICENSE` | Licença do projeto. |
-
-## Como Citar
+## Como citar
 
 ```text
 Bertassi, E. (2019). Netcrowd - A Multiagent-Based Simulator of a Microtask Crowdsourcing Platform (Version 1.0) [Source Code]. Retrieved from https://github.com/bertassi/netcrowd.
 ```
 
-## Limitações Conhecidas
-
-- A compatibilidade com versões mais recentes do NetLogo deve ser confirmada.
-- A execução no NetLogo Web pode variar conforme recursos usados pelo modelo.
-- Não há documentação detalhada sobre todos os parâmetros, métricas e gráficos.
-- Não há testes automatizados.
-
-## Pendências
-
-- Adicionar resumo dos parâmetros de simulação.
-- Documentar métricas e gráficos gerados pelo modelo.
-- Incluir exemplo de cenário e resultados esperados.
-- Confirmar compatibilidade com versões recentes do NetLogo.
-
 ## Licença
 
-Este projeto está licenciado sob a GNU General Public License v3.0. Consulte `LICENSE`.
+GNU General Public License v3.0. Consulte [LICENSE](LICENSE).
