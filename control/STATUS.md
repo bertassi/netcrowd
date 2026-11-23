@@ -12,10 +12,10 @@
 | T-001 | Adicionar resumo dos parâmetros de simulação (README anterior, commit 4439415, seção Pendências) | TODO | | | |
 | T-002 | Documentar métricas e gráficos gerados pelo modelo (README anterior, commit 4439415, seção Pendências) | TODO | | | |
 | T-003 | Incluir exemplo de cenário e resultados esperados (README anterior, commit 4439415, seção Pendências) | TODO | | | |
-| T-004 | Confirmar compatibilidade com versões recentes do NetLogo (README anterior, commit 4439415, seções Limitações Conhecidas e Pendências) | TODO | | | |
 
 ## Verificações pendentes
 
+- Confirmar compatibilidade com versões recentes do NetLogo — fonte: README anterior, commit 4439415, seções Limitações Conhecidas e Pendências.
 - Executar `setup` e `go` no NetLogo Desktop; a visita verificou apenas a estrutura do arquivo, sem execução funcional, pois o NetLogo não está disponível no ambiente — fonte: [README, Como executar no NetLogo Desktop](../README.md#como-executar-no-netlogo-desktop) e [modelo](../src/Netcrowd_CONTECSI_2019.nlogo).
 - Confirmar compatibilidade e execução no NetLogo Web — fonte: README anterior, commit `4439415`, seções Como Executar No NetLogo Web e Limitações Conhecidas; [instruções de carregamento](../README.md#carregar-no-netlogo-web).
 
