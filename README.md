@@ -1,40 +1,32 @@
 # Netcrowd
 
-Simulador multiagente em NetLogo para uma plataforma de microtarefas em crowdsourcing. Modela trabalhadores, tarefas e links direcionados dos trabalhadores às tarefas, com parâmetros, monitores e gráficos configurados na interface.
+O Netcrowd é um simulador multiagente feito em NetLogo para estudar uma plataforma de microtarefas em crowdsourcing. Nele, trabalhadores procuram tarefas e se ligam a elas por meio de links com direção (do trabalhador para a tarefa). Os parâmetros, os monitores e os gráficos ficam todos na interface do modelo.
 
-O simulador foi apresentado na **16th International Conference on Information Systems and Technology Management (CONTECSI)**, em 29 de maio de 2019, em São Paulo, Brasil.
+Ele serve a quem quer testar como o número de trabalhadores e de tarefas, a motivação e a reputação afetam a execução do trabalho na plataforma. O simulador foi apresentado na **16th International Conference on Information Systems and Technology Management (CONTECSI)**, em 29 de maio de 2019, em São Paulo, Brasil.
 
-Para acompanhar o trabalho, consulte [control/STATUS.md](control/STATUS.md).
+Para acompanhar o andamento do trabalho, veja [control/STATUS.md](control/STATUS.md).
 
 ## Como executar no NetLogo Desktop
 
-O arquivo registra a versão **NetLogo 6.0.4**.
+O arquivo foi salvo na versão **NetLogo 6.0.4**.
 
 1. Instale o NetLogo a partir de <https://ccl.northwestern.edu/netlogo/>.
 2. Abra [src/Netcrowd_CONTECSI_2019.nlogo](src/Netcrowd_CONTECSI_2019.nlogo).
 3. Clique em **Setup** (`setup`) para inicializar.
 4. Clique em **Execute** (`go`, contínuo) ou **Step** (`go`, um passo).
 
-## Carregar no NetLogo Web
+## Como executar no NetLogo Web
 
-1. Acesse <https://netlogoweb.org/>.
-2. Faça upload de `src/Netcrowd_CONTECSI_2019.nlogo`.
+1. Acesse <https://netlogoweb.org/launch>.
+2. Escolha a opção **Upload a Model** e selecione o arquivo `src/Netcrowd_CONTECSI_2019.nlogo`.
+
+## Um primeiro experimento
+
+Antes de clicar em **Setup**, ajuste os controles `InitialWorkersAmount` (quantos trabalhadores começam na simulação) e `InitialTasksAmount` (quantas tarefas começam). Depois clique em **Setup** e em **Execute**, e acompanhe os gráficos e monitores da interface enquanto os trabalhadores se movem em direção às tarefas. Repita com outros valores para ver como a proporção entre trabalhadores e tarefas muda o resultado.
 
 ## Estrutura
 
-```text
-netcrowd/
-|-- AGENTS.md
-|-- CLAUDE.md
-|-- LICENSE
-|-- README.md
-|-- control/
-|   `-- STATUS.md
-`-- src/
-    `-- Netcrowd_CONTECSI_2019.nlogo
-```
-
-O modelo reúne código, interface, formas e a aba Info no mesmo arquivo `.nlogo`. Não há pipeline de build nem suíte de testes automatizados; a execução é feita no NetLogo.
+O único arquivo do modelo é `src/Netcrowd_CONTECSI_2019.nlogo`, que reúne código, interface, formas e a aba Info. Essa aba traz apenas o texto de exemplo do NetLogo. Não há etapa de compilação nem testes automatizados: a execução é feita direto no NetLogo.
 
 ## Como citar
 
