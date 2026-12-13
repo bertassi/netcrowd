@@ -32,11 +32,11 @@ According to Zou, Gil, & Tharayil (2015, p. 408), ABM enables the study of the c
 
 MABS are particularly useful to use with crowdsourcing simulations because in this business model both requesters and workers are continually making autonomous decisions, workers and workloads are continuously changing (J. Jiang et al., 2018, p. 2), workers behave differently from each other due to their heterogeneity (Davidsson, 2000, p. 101); for those reasons, the outcomes of a crowdsourcing environment are complicated to predict with mathematical models.
 
-However, before adopting a MABS approach to study the interactions and general dynamic behavior that exist in crowdsourcing platforms it is necessary to choose an agent-based modeling and simulation tool from the, approximately, 85 available tools that have been mapped (Abar, Theodoropoulos, Lemarinier, & O'Hare, 2017, pp. 15-29). Most of these tools require advanced programming knowledge (such as Java, .NET, C, C++, List, among others) to use them. Thus, if the objective is only to understand the basic principles ruling the dynamics between workers and tasks execution, the study might become more time-consuming and challenging to execute if a less straightforward tool ends up being chosen.
+However, before adopting a MABS approach to study the interactions and general dynamic behavior that exist in crowdsourcing platforms it is necessary to choose an agent-based modeling and simulation tool from the, approximately, 85 available tools that have been mapped (Abar, Theodoropoulos, Lemarinier, & O'Hare, 2017, pp. 15-29). Most of these tools require advanced programming knowledge (such as Java, .NET, C, C++, Lisp, among others) to use them. Thus, if the objective is only to understand the basic principles ruling the dynamics between workers and tasks execution, the study might become more time-consuming and challenging to execute if a less straightforward tool ends up being chosen.
 
 The main objective of the presented work is to show that it is possible to use a multiagent-based simulation to understand the basic dynamic of a crowdsourcing environment using the NetLogo tool, which is a tool that does not require advanced programming knowledge to be used, most used for social and natural sciences studies and educational purposes.
 
-Hence, this paper presents a MABS of a microtask crowdsourcing platform implemented with reactive agents using the NetLogo modeling environment to investigate how the workers' retention level and tasks execution can be influenced by changes in the tasks difficulty and reward levels, and to investigate if workers would still execute unpaid tasks in a simulated situation. This paper is organized as follows: in section 2, we present the related works on microtask crowdsourcing, MABS, and crowdsourcing simulations that were used as a theoretical foundation for this work, section 3 describes the methodology used to build a MABS model based on the research questions, section 4 shows the results of two experiments using the proposed model and its implementation, in section 5 we discuss the results of the experiments, and in section 6 we conclude by summarizing our findings and suggesting new studies using other types of agents and tools.
+Hence, this paper presents a MABS of a microtask crowdsourcing platform implemented with reactive agents using the NetLogo modeling environment to investigate how the workers' retention level and tasks execution can be influenced by changes in the tasks difficulty and reward levels, and to investigate if workers would still execute unpaid tasks in a simulated situation. This paper is organized as follows: in Section 2, we present the related works on microtask crowdsourcing, MABS, and crowdsourcing simulations that were used as a theoretical foundation for this work; Section 3 describes the methodology used to build a MABS model based on the research questions; Section 4 shows the results of two experiments using the proposed model and its implementation; in Section 5, we discuss the results of the experiments; and in Section 6, we conclude by summarizing our findings and suggesting new studies using other types of agents and tools.
 
 ## 2 Related Works
 
@@ -53,44 +53,32 @@ Although the word crowdsourcing means "the outsourcing of an activity to the cro
 Different authors proposed taxonomies in an attempt to classify the types of crowdsourcing initiatives and their supporting principles from perspectives such as software or system architecture, forms or participation, types, platform requirements or its constituting components (Aris & Din, 2016, p. 1). One perspective of crowdsourcing initiatives comes from the kinds of problems they address (Hosseini, Shahri, Phalp, & Ali, 2015, pp. 424–425):
 
 - **Opinion-based Problems:** the crowd takes part by answering questions with no right or wrong answers.
-- **Basic Problems:** the crowd takes part by executing simple tasks that, usually, does not require previous knowledge or expertise.
+- **Basic Problems:** the crowd takes part by executing simple tasks that, usually, do not require previous knowledge or expertise.
 - **Complex Problems:** the crowd takes part by executing tasks that require specific knowledge or expertise.
 - **Competition-type Problems:** tasks might or might not require previous knowledge or expertise, but some participants, not all, end up receiving the reward.
-- **Collaborative Fundraising:** the crowd takes part by donating money; specific knowledge or expertise are not required.
+- **Collaborative Fundraising:** the crowd takes part by donating money; specific knowledge or expertise is not required.
 
-Microtask crowdsourcing falls into the category of basic problems because large tasks can be broken down into smaller and simple tasks that can be executed in a short period of time by workers with few or no previous knowledge or expertise requirements at low, or zero, monetary compensations (L. Jiang, Wagner, & Nardi, 2015, pp. 774–775). Known microtask crowdsourcing platforms are Amazon Mechanical Turk[^1] (a general-purpose platform to perform kinds of simple tasks), Figure Eight (formerly known as CrowdFlower, the platform combines the efforts of its workers with machine learning to train and test AI models)[^2], and Crowd4U[^3] (a nonprofit general-purpose platform that supports and incentives microvolunteering).
+Microtask crowdsourcing falls into the category of basic problems because large tasks can be broken down into smaller and simple tasks that can be executed in a short period of time by workers with few or no previous knowledge or expertise requirements at low, or zero, monetary compensations (L. Jiang, Wagner, & Nardi, 2015, pp. 774–775). Known microtask crowdsourcing platforms are Amazon Mechanical Turk[^1] (a general-purpose platform to perform various kinds of simple tasks), Figure Eight (formerly known as CrowdFlower, the platform combines the efforts of its workers with machine learning to train and test AI models)[^2], and Crowd4U[^3] (a nonprofit general-purpose platform that supports and incentivizes microvolunteering).
 
-In general, microtask crowdsourcing processes are simple to be described (Difallah, Catasta, Demartini, Ipeirotis, & Cudré-Mauroux, 2015, p. 238). First, the crowdsourcer (a person, a company, or an organization) design and breakdown the tasks based on their requirements. Next, the crowdsourcer publishes the tasks on the crowdsourcing platform highlighting their accomplishment requirements and the monetary incentives that will be rewarded to workers in exchange for the completion of each task. Then, available workers execute the tasks and submit their work back to the crowdsourcer who verify the results, evaluates them, and pays the workers if the accomplishment requirements were met (Figure 1).
+In general, microtask crowdsourcing processes are simple to describe (Difallah, Catasta, Demartini, Ipeirotis, & Cudré-Mauroux, 2015, p. 238). First, the crowdsourcer (a person, a company, or an organization) designs and breaks down the tasks based on their requirements. Next, the crowdsourcer publishes the tasks on the crowdsourcing platform, highlighting their accomplishment requirements and the monetary incentives that will be rewarded to workers in exchange for the completion of each task. Then, available workers execute the tasks and submit their work back to the crowdsourcer, who verifies the results, evaluates them, and pays the workers if the accomplishment requirements were met (Figure 1).
 
 ```mermaid
-flowchart LR
-    subgraph CS["CROWDSOURCER (person, organizations, companies)"]
-        direction TB
-        A1["1. Design tasks<br/>T1 ... Tn"]
-        A5["5. Evaluate results"]
-        A6["6. Authorize reward"]
-        A5 --> A6
-    end
+sequenceDiagram
+    participant CS as CROWDSOURCER<br/>(person, organizations, companies)
+    participant PF as PLATFORM
+    participant CR as CROWD<br/>(workers)
 
-    subgraph PF["PLATFORM"]
-        direction TB
-        P1["Microtasks Environment<br/>(published tasks T1 ... Tn)"]
-        P2["Submitted results<br/>T1 ... Tn"]
-    end
-
-    subgraph CR["CROWD (workers)"]
-        direction TB
-        C3["3. Execute tasks"]
-        C4["4. Submit results"]
-        C3 --> C4
-        C7["Reward received"]
-    end
-
-    A1 -- "2. Publish tasks" --> P1
-    P1 --> C3
-    C4 --> P2
-    P2 --> A5
-    A6 --> C7
+    Note over CS: 1. Design tasks (T1 ... Tn)
+    CS->>PF: 2. Publish tasks (T1 ... Tn)
+    Note over PF: Microtasks Environment<br/>(published tasks T1 ... Tn)
+    PF->>CR: Make tasks available
+    Note over CR: 3. Execute tasks
+    CR->>PF: 4. Submit results (T1 ... Tn)
+    Note over PF: Submitted results (T1 ... Tn)
+    PF->>CS: Deliver results
+    Note over CS: 5. Evaluate results
+    Note over CS: 6. Authorize reward
+    CS->>CR: Reward received
 ```
 
 *Figure 1 – General microtask crowdsourcing process*
@@ -103,9 +91,9 @@ In this work, a generic microtask crowdsourcing process was chosen to be modeled
 
 ### 2.2 Multiagent-Based Simulation
 
-Agents (or intelligent agents) are artificial, autonomous software entities capable of cooperating, negotiating, and effectively competing with each other in conducting operations in dynamic and open environments (Marik & McFarlane, 2005, p. 27). Multiagent systems (MAS) are those that have groups of agents organized in a specific way that follows organization and operation principles (architecture, messages, negotiation protocols, etc.) supported by a platform or an adequate software infrastructure (Marik & McFarlane, 2005, p. 27). Multiagent-based simulations (MABS) are simulations that combine agent-based modeling with multi-agent systems (Avegliano, 2008, p. 5) to explore the agent's autonomous decision-making capabilities during the execution of one or more tasks aiming specific objectives.
+Agents (or intelligent agents) are artificial, autonomous software entities capable of cooperating, negotiating, and effectively competing with each other in conducting operations in dynamic and open environments (Marik & McFarlane, 2005, p. 27). Multiagent systems (MAS) are those that have groups of agents organized in a specific way that follows organization and operation principles (architecture, messages, negotiation protocols, etc.) supported by a platform or an adequate software infrastructure (Marik & McFarlane, 2005, p. 27). Multiagent-based simulations (MABS) are simulations that combine agent-based modeling with multi-agent systems (Avegliano, 2008, p. 5) to explore the agent's autonomous decision-making capabilities during the execution of one or more tasks aiming at specific objectives.
 
-According to Abar et al. (2017, p. 19), a complex system can be thought of a set of agents or entities interacting with each other (humans, companies or institutions) pursuing a particular goal. Thus, MABS is mainly employed in situations where it is desired to investigate how the macroscopic behavior of a system is dependent on the properties, limitations, and rules found in its micro-levels.
+According to Abar et al. (2017, p. 19), a complex system can be thought of as a set of agents or entities interacting with each other (humans, companies or institutions) pursuing a particular goal. Thus, MABS is mainly employed in situations where it is desired to investigate how the macroscopic behavior of a system is dependent on the properties, limitations, and rules found in its micro-levels.
 
 In MABS it is possible to model a complex system from a bottom-up approach, that is, starting from the individual agents modeling. The agents can be created to exhibit simpler behaviors (reactive agents) or to present more complex behaviors (cognitive agents); cognitive agents can have internal states, beliefs, can establish relationships of trust with other agents, make decisions and perform actions, which makes the possibilities of responses in a simulation infinite (Abar et al., 2017, p. 14).
 
@@ -117,21 +105,21 @@ The workers interaction with crowdsourcing platforms is difficult to predict bec
 
 A crowdsourcing environment can be considered as a complex system composed of several autonomous agents in which one or more patterns of behavior can emerge. The modeling and simulation of a crowdsourcing environment, even if simple, can aid in understanding the platform operation mechanisms, present insights on complex behavior patterns, and provide valuable insights regarding the dynamics of the real-world system (Zou et al., 2015, p. 408).
 
-It is possible to find in the literature several works in which the simulation of crowdsourcing environments was used to understand the dynamics of this business model under distinct aspects. Buecheler, Lonigro, Füchslin, & Pfeifer (2011) presented a modeling and simulation of a collective problem solving environment with a complex biological system, (Scekic, Dorn, & Dustdar (2013) use simulation to investigate how to design and calibrate In 2016, Machado, Prikladnicki, Meneguzzi, de Souza, & Carmel (2016) proposed a simulation of task allocations in a crowdsourcing environment as if it was a planning problem in artificial intelligence Tunio et al. (2018) created a simulation to test different task allocation algorithms to prevent workers from spending time searching and assigning tasks to themselves.
+It is possible to find in the literature several works in which the simulation of crowdsourcing environments was used to understand the dynamics of this business model under distinct aspects. Buecheler, Lonigro, Füchslin, & Pfeifer (2011) presented a modeling and simulation of a collective problem-solving environment as a complex biological system. Scekic, Dorn, & Dustdar (2013) used simulation to investigate how to design and calibrate incentive schemes. Machado, Prikladnicki, Meneguzzi, de Souza, & Carmel (2016) proposed a simulation of task allocation in a crowdsourcing environment as if it were a planning problem in artificial intelligence. Tunio et al. (2018) created a simulation to test different task allocation algorithms to prevent workers from spending time searching and assigning tasks to themselves.
 
-In this paper, we present a multiagent-based simulation of a microtask platform using the NetLogo platform. This platform is both an agent-based programming language and an integrated modeling environment with a visual graphical interface that allows non-specialized audiences in the computing area to perform agent programming and develop an application (Avegliano, 2008, p. 11; Tissue & Wilensky, 2004, p. 1). The platform also has APIs that allow more experienced users in the computing area to create software objects in Java that can be accessed by the platform; this allows the platform to interact with external systems, databases, among other possibilities. Therefore, one of the contributions of this work is to show that crowdsourcing enthusiasts, interested in exploring the dynamics of this business model, can initiate studies in the area multiagent-based simulation using a tool easy to access and learn.
+In this paper, we present a multiagent-based simulation of a microtask platform using the NetLogo platform. This platform is both an agent-based programming language and an integrated modeling environment with a visual graphical interface that allows non-specialized audiences in the computing area to perform agent programming and develop an application (Avegliano, 2008, p. 11; Tisue & Wilensky, 2004, p. 1). The platform also has APIs that allow more experienced users in the computing area to create software objects in Java that can be accessed by the platform; this allows the platform to interact with external systems, databases, among other possibilities. Therefore, one of the contributions of this work is to show that crowdsourcing enthusiasts, interested in exploring the dynamics of this business model, can initiate studies in the area of multiagent-based simulation using a tool that is easy to access and learn.
 
 ## 3 Methodology
 
 ### 3.1 Research Questions
 
-The development of this work was motivated by three questions related to the use of crowdsourcing as a business model and the possibility of simulating it using MABS: "how to recruit and retain workers?", "how to motivate workers?" "how to simulate worker retention and motivation using MABS with a more straightforward simulation tool?".
+The development of this work was motivated by three questions related to the use of crowdsourcing as a business model and the possibility of simulating it using MABS: "how to recruit and retain workers?", "how to motivate workers?", and "how to simulate worker retention and motivation using MABS with a more straightforward simulation tool?". From these three initial concerns, two experimental research questions (**RQ1** and **RQ2**) were formalized.
 
-Concerning the workers recruitment and retention, Difallah, Catasta, Demartini, & Cudré-Mauroux (2014, p. 52) proposed a pricing scheme aimed to workers who intend to spend more time on the platform working for more extended periods in large work batches with similar tasks (such as image classification), Gadiraju & Dietze (2017) proposed a method for engaging and retaining workers by exploiting their intrinsic motivation to keep them working on the platform also in larger work batches with similar tasks. In both works, it is mentioned that the majority of workers from crowdsourcing platforms perform few tasks and then quit the execution of the remaining tasks from a given work batch, while just a few workers persist until the end of the work batch. In this sense, the first question that motivated the elaboration of the first experiment of this work was:
+Concerning the workers' recruitment and retention, Difallah, Catasta, Demartini, & Cudré-Mauroux (2014, p. 52) proposed a pricing scheme aimed at workers who intend to spend more time on the platform working for longer periods in large work batches with similar tasks (such as image classification); Gadiraju & Dietze (2017) proposed a method for engaging and retaining workers by exploiting their intrinsic motivation to keep them working on the platform also in larger work batches with similar tasks. In both works, it is mentioned that the majority of workers from crowdsourcing platforms perform few tasks and then quit the execution of the remaining tasks from a given work batch, while just a few workers persist until the end of the work batch. In this sense, the first question that motivated the elaboration of the first experiment of this work was:
 
 > **RQ1:** Is it possible to simulate in NetLogo how the workers' retention level and tasks execution can be influenced by changes in the tasks difficulty and reward levels?
 
-Related to how to increase the workers motivations, Kavaliova et al. (2016, pp. 7–13) conducted an analysis from a case study that showed that extrinsic motivations (such as payments) are important in a crowdsourcing environment, but intrinsic motivations (such as amusement) are also important for retaining workers (that is why several platforms adopt gamification as a significative motivational element), Pilourdault et al. (2017, pp. 247–248) proposed a motivational model to balance the diversity of tasks (i.e., tasks that required different skill levels) with the payment for its execution aiming at improving the tasks execution performance. Based on these works, the third question that motivated the elaboration of the second experiment was:
+Related to how to increase the workers' motivations, Kavaliova et al. (2016, pp. 7–13) conducted an analysis from a case study that showed that extrinsic motivations (such as payments) are important in a crowdsourcing environment, but intrinsic motivations (such as amusement) are also important for retaining workers (that is why several platforms adopt gamification as a significant motivational element); Pilourdault et al. (2017, pp. 247–248) proposed a motivational model to balance the diversity of tasks (i.e., tasks that require different skill levels) with the payment for their execution, aiming at improving task execution performance. Based on these works, the second experimental research question that motivated Experiment 2 was:
 
 > **RQ2:** Is it possible to identify through simulations with NetLogo if unpaid tasks would still be executed by agents (workers)?
 
@@ -141,7 +129,7 @@ Based on these questions, a model based on reactive agents was created in NetLog
 
 #### 3.2.1 Assumptions and Objective
 
-This work did not intend to reliably model a crowdsourcing platform such as Amazon Mechanical Turk, but rather the most relevant features that allow the initial study of the governing principles that rule the dynamics between workers and tasks to be executed on such type of platform. The objective was to purposely model workers with no cognitive abilities to observe whether a purely reactive behavior could provide insights into the basic principles related to the workers' retention, task assignment, and motivation.
+This work did not intend to reliably model a crowdsourcing platform such as Amazon Mechanical Turk, but rather the most relevant features that allow the initial study of the governing principles that rule the dynamics between workers and tasks to be executed on this type of platform. The objective was to purposely model workers with no cognitive abilities to observe whether a purely reactive behavior could provide insights into the basic principles related to the workers' retention, task assignment, and motivation.
 
 #### 3.2.2 Definitions and Premises
 
@@ -180,23 +168,25 @@ Tasks are created at the beginning of each simulation, representing microtasks t
 
 **D. Workers and Tasks Positioning**
 
-Each time workers and tasks are created, they are randomly positioned in the system to simulate the randomness in which a worker chooses a task to be executed as soon as he enters in a crowdsourcing platform. Workers might keep executing tasks that are similar (i.e., that are merely within its execution radius) or might randomly search for other tasks.
+Each time workers and tasks are created, they are randomly positioned in the system to simulate the randomness with which a worker chooses a task to be executed as soon as he enters a crowdsourcing platform. Workers might keep executing tasks that are similar (i.e., that are merely within his execution radius) or might randomly search for other tasks.
 
 **E. Halting Condition**
 
 The simulation halts when there are no workers in the system or when there are no tasks in the system because all of them were executed. Workers leave the system and never return if their motivation value reaches zero (meaning they no longer intend to use the system). If there are no motivated workers in the system the simulation halts, even if there are several tasks yet to be executed.
 
+> **Implementation note:** In the final model ([src/Netcrowd_CONTECSI_2019.nlogo](../../src/Netcrowd_CONTECSI_2019.nlogo)), the implementation evolved beyond the simplified description above: initial worker motivation, initial skill, and task difficulty start from `1` (rather than `0`), skill gain supports `Linear`, `Ln` (default), and `Sigmoid` learning curves, and a reputation mechanism (`workerReputation` / `CalculateReputation`) was added.
+
 ### 3.3 Simulation Platform
 
 #### 3.3.1 NetLogo Environment
 
-The microtask crowdsourcing simulation environment modeled and created in NetLogo for this work that has the following elements (Figure 2):
+The microtask crowdsourcing simulation environment modeled and created in NetLogo for this work has the following elements (Figure 2):
 
 - **Workers:** reactive agents that move in a two-dimensional world represented by a black patched grid. In the proposed simulation, workers are represented as yellow agents with a white label showing their instant motivation value.
-- **Tasks:** Tasks are represented as red-painted targets with a white label showing its reward value.
+- **Tasks:** tasks are represented as red-painted targets with a white label showing their reward value.
 - **Patches:** Each patch is a piece of the two-dimensional grid, colored black, where workers and tasks can be placed. In the proposed simulation, a grid of 33 x 33 patches was chosen. This grid is the system where the simulation occurs.
 
-The simulation can be controlled using NetLogo's components (Figure 1): buttons (to initialize and execute the simulation), switches and sliders (to set values to the variables of the simulation), input boxes, monitors and plots (for displaying simulation data and graphics during the simulation).
+The simulation can be controlled using NetLogo's components: buttons (to initialize and execute the simulation), switches and sliders (to set values to the variables of the simulation), input boxes, monitors and plots (for displaying simulation data and graphics during the simulation).
 
 *Figure 2 – NetLogo platform representing the crowdsourcing platform environment with workers (yellow person) and tasks (red targets) on a black patch* *(figura não incluída nesta conversão)*
 
@@ -205,13 +195,13 @@ The simulation can be controlled using NetLogo's components (Figure 1): buttons 
 Workers were modeled with the following micro-level behavior instructions:
 
 - The worker's motivation decreases one unit per tick each time it moves in the system.
-- When a worker finds a task that its difficulty level is lower than the worker's skill the worker executes the task. When the difficulty level is higher than the worker's skill, he ignores the task and tries to search another one that he can execute.
-- When a worker executes a task, he adds the task reward unit points to its internal motivation counter, which cannot be higher than 100.
-- When a worker executes a task, to simulate gain of knowledge, he adds the task difficulty unit point to its skill counter, which cannot be higher than 100.
+- When a worker finds a task whose difficulty level is lower than or equal to the worker's skill, the worker executes the task. When the difficulty level is higher than the worker's skill, he ignores the task and tries to search for another one that he can execute.
+- When a worker executes a task, he adds the task reward unit points to his internal motivation counter, which cannot be higher than 100.
+- When a worker executes a task, to simulate gain of knowledge, he adds the task difficulty unit points to his skill counter, which cannot be higher than 100.
 
 #### 3.3.3 Task Modelling
 
-Tasks were modeled as follows: each task have a reward and difficulty values attributed to it (unit points), and the tasks are eliminated from the system once they have been executed.
+Tasks were modeled as follows: each task has reward and difficulty values attributed to it (unit points), and the tasks are eliminated from the system once they have been executed.
 
 #### 3.3.4 Initial Setup
 
@@ -286,7 +276,7 @@ To investigate how the dynamic behavior of reactive agents change in the microta
 | Avoid Execution Concurrence | On | If "On", workers execute one task at a time avoiding execution concurrence. |
 | Adjust Worker Step | On | If "On", improves the workers' coordinates precision when wandering in the environment. |
 | Worker Maximum Motivation | 100 | Sets the maximum motivation value a worker might have for staying in the environment executing tasks. |
-| Worker Maximum Skill | 100 | Se the maximum skill value a worker might have for executing tasks. |
+| Worker Maximum Skill | 100 | Sets the maximum skill value a worker might have for executing tasks. |
 | Force Endless Motivation | Off | If "On", the workers' motivation decreases each time the agent wanders without executing a task. |
 | Max Simulation Ticks | 1000 | The maximum simulation time is measured in ticks. |
 
@@ -296,7 +286,7 @@ The variable parameters that change according to each experiment were: task maxi
 
 ### 4.1 Experiment 1 – Number of Workers x Number of Tasks
 
-The objective was to identify if there were significant changes in the number of tasks to be executed or in the number of workers executing tasks when the parameters of task reward and task payment were altered. The parameters set for the experiment were (Table 2):
+The objective was to identify if there were significant changes in the number of tasks to be executed or in the number of workers executing tasks when the parameters of task reward and task difficulty were altered. The parameters set for the experiment were (Table 2):
 
 | Parameter | Simulation 1 | Simulation 2 | Simulation 3 | Simulation 4 |
 |---|---|---|---|---|
@@ -313,13 +303,13 @@ The objective was to identify if there were significant changes in the number of
 
 The experiment had the following results:
 
-1. In simulation 1, when the tasks difficulty value was low, workers tended to execute tasks faster (Figure 4a), because they had higher skills values compared with the tasks difficulty level. In addition, as the reward value was also low, the workers' motivation tended to decrease (Figure 4b) and the resulting number of workers in the environment also decreased (Figure 4a). The combination of tasks with low difficulty and reward levels contributed for a short simulation time (around 300 ticks).
+1. In simulation 1, when the task difficulty value was low, workers tended to execute tasks faster (Figure 4a), because they had higher skill values compared with the task difficulty level. In addition, as the reward value was also low, the workers' motivation tended to decrease (Figure 4b) and the resulting number of workers in the environment also decreased (Figure 4a). The combination of tasks with low difficulty and reward levels contributed to a short simulation time (around 300 ticks).
 
-2. In simulation 2, when the task difficulty value was high, workers with lower skills could not find many tasks to execute. In addition, as the reward was low, the motivation tended to decrease more rapidly (Figure 5b) making workers with lower skills leave the execution environment sooner. Albeit new tasks and workers were being added to the environment with the same addition rate than before, as workers with lower skills left faster, harder tasks took more time to be executed because they have to wait for workers with higher skill levels to enter the environment and execute them (Figure 5a), but the lower rewards made them leave the environment as well; for that reason, the simulation had a longer simulation time (around 1000 ticks).
+2. In simulation 2, when the task difficulty value was high, workers with lower skills could not find many tasks to execute. In addition, as the reward was low, the motivation tended to decrease more rapidly (Figure 5b), making workers with lower skills leave the execution environment sooner. Albeit new tasks and workers were being added to the environment with the same addition rate as before, as workers with lower skills left faster, harder tasks took more time to be executed because they had to wait for workers with higher skill levels to enter the environment and execute them (Figure 5a), but the lower rewards made them leave the environment as well; for that reason, the simulation had a longer simulation time (around 1000 ticks).
 
-3. In simulation 3, when the tasks difficulty value was low, workers tended to execute tasks very fast (Figure 6a), as in simulation 1. However, as the reward value was higher the workers' motivation tended to increase more rapidly (Figure 6b). This combination caused motivated workers to remain in the environment while new workers were being added, which explains why the number of workers kept increasing (Figure 6a) and the simulation time was shorter (around 70 ticks).
+3. In simulation 3, when the task difficulty value was low, workers tended to execute tasks very fast (Figure 6a), as in simulation 1. However, as the reward value was higher, the workers' motivation tended to increase more rapidly (Figure 6b). This combination caused motivated workers to remain in the environment while new workers were being added, which explains why the number of workers kept increasing (Figure 6a) and the simulation time was shorter (around 70 ticks).
 
-4. In simulation 4, although the task difficulty value was high, the task reward was also high which lead to more skilled workers remaining in the environment while new workers were being added (Figure 7a). More skilled workers in the system caused tasks to be executed in a shorter simulation time (around 350 tick).
+4. In simulation 4, although the task difficulty value was high, the task reward was also high, which led to more skilled workers remaining in the environment while new workers were being added (Figure 7a). More skilled workers in the system caused tasks to be executed in a shorter simulation time (around 350 ticks).
 
 *Figure 4 – Graphs from experiment 1, simulation 1*
 
@@ -353,13 +343,13 @@ The objective was to identify if there were significant changes in the number of
 
 The experiment had the following results:
 
-1. First, in simulation 1 of experiment 1, when the tasks reward and difficulty value were low, workers tended to execute the tasks relatively fast because of their easiness (Figure 4a). However, as workers were practically not being rewarded their motivation level dropped, and they started to leave the environment. It must be highlighted that, during the simulation both, workers and tasks were set to have constant addition rates (for every 1 tick, 2 tasks were created with 100% of chance of occurrence), which granted that all new tasks with different difficulty values ended up being eventually executed by the new workers with varying levels of skill (that is why simulation 1 of experiment 1 we saw an increase of workers and a decrease of tasks around 150 ticks, as seen in Figure 4). However, it was necessary to increase the time of simulation 1 of experiment 2 to observe what could happen with task with more extended task execution periods, that is why the 2 tasks were being created for each tick (to guarantee that the environment always will have tasks to be executed) and the maximum simulation ticks were set to 8000 and then to 16000.
+1. First, in simulation 1 of experiment 1, when the task reward and difficulty values were low, workers tended to execute the tasks relatively fast because of their easiness (Figure 4a). However, as workers were practically not being rewarded, their motivation level dropped and they started to leave the environment. It must be highlighted that, during the simulation, both workers and tasks were set to have constant addition rates (for every 1 tick, 2 tasks were created with 100% chance of occurrence), which granted that all new tasks with different difficulty values ended up being eventually executed by the new workers with varying levels of skill (that is why in simulation 1 of experiment 1 we saw an increase of workers and a decrease of tasks around 150 ticks, as seen in Figure 4). However, it was necessary to increase the time of simulation 1 of experiment 2 to observe what could happen with longer task execution periods, which is why 2 tasks were being created for each tick (to guarantee that the environment would always have tasks to be executed) and the maximum simulation ticks were set to 8000 and then to 16000.
 
 2. Then, in simulation 1 of experiment 2, when the tasks reward was zero, and the difficulty was low, we set the simulation to occur from 0 to 8000 ticks (Figure 8a). The graph shows a very irregular workers' curve indicating that many workers were leaving and entering the system, albeit all tasks were being executed (including the ones with no reward). The no reward condition is what caused the high workers turnover (depicted as the irregular workers' curve) because workers were not being rewarded and, consequently, they did not have enough motivation to stay in the environment.
 
    *Figure 8 – Graphs from experiment 2, simulations 1 and 2* *(figura não incluída nesta conversão)*
 
-3. Finally, in simulation 2 of experiment 2, when the tasks reward was zero, and the difficulty was high, the simulation was set to occur from 0 to 8001 to 16000 ticks (Figure 8a). The graph shows an irregular workers' curve indicating that much more workers were leaving and entering the system, albeit all tasks were being executed. A higher task difficulty increased the workers turnover and increased the time in which tasks had to wait to be executed for workers with higher skills.
+3. Finally, in simulation 2 of experiment 2, when the tasks reward was zero, and the difficulty was high, the simulation was set to occur from 8001 to 16000 ticks (Figure 8a). The graph shows an irregular workers' curve indicating that much more workers were leaving and entering the system, albeit all tasks were being executed. A higher task difficulty increased the workers' turnover and increased the time in which tasks had to wait to be executed by workers with higher skills.
 
 ## 5 Discussion on Experimental Results
 
@@ -375,9 +365,9 @@ By executing experiment 2 and revisiting RQ2, Netcrowd provided the following in
 - Tasks with no reward will be executed eventually, no matter their difficulty levels if new workers keep continually being added to the crowdsourcing environment.
 - Tasks with no reward will be executed eventually; however, the workers turnover will be higher because they will not be motivated to stay in the environment.
 
-The workers' behavioral results for retention and motivation were consistent with data presented by other researchers, i.e., changes in the tasks reward and difficulty values resulted in an immediate change in the workers' motivation and retention in the execution environment; however, the simplicity of the ABM used in this work could not lead to satisfactory conclusions regarding the workers gain of knowledge because all graphs presented similar values for the workers' skill. Therefore, future investigations regarding the workers' skills using other algorithms should be considered to evaluate this variable better.
+The workers' behavioral results for retention and motivation were consistent with data presented by other researchers; i.e., changes in the tasks' reward and difficulty values resulted in an immediate change in the workers' motivation and retention in the execution environment. However, the simplicity of the ABM used in this work could not lead to satisfactory conclusions regarding the workers' gain of knowledge because all graphs presented similar values for the workers' skill. Therefore, future investigations regarding the workers' skills using other algorithms should be considered to evaluate this variable better.
 
-Considering the experiments repeatability, the attribution of random values for the workers and tasks attributes (including patch coordinates) can be controlled in NetLogo by setting a random seed at the beginning of every simulation; however, finding a reasonable seed value was hard because this particular tool does not provide built-in functionalities to evaluate the suitability of the seed that will be used for carrying out the experiments. Thus, we recommended studies on how to improve the experiments repeatability to avoid biased results.
+Considering the experiments' repeatability, the attribution of random values for the workers' and tasks' attributes (including patch coordinates) can be controlled in NetLogo by setting a random seed at the beginning of every simulation; however, finding a reasonable seed value was hard because this particular tool does not provide built-in functionalities to evaluate the suitability of the seed that will be used for carrying out the experiments. Thus, we recommend studies on how to improve the experiments' repeatability to avoid biased results.
 
 ## 6 Conclusion and Future Works
 
@@ -387,9 +377,9 @@ The objective of this paper was to demonstrate that studies of the basic princip
 
 The experiments and simulations that were conducted helped to acquire some insights into the basic principles that rule the dynamics of workers tasks execution. It was verified that changes in the tasks reward and difficulty values resulted in an immediate change in the workers' motivation and retention in the execution environment. We recommend that future works using the same model improve the experiments regarding the workers' skills since it was not possible to infer information on this specific attribute.
 
-It was also verified that the use of MABS for simulating a microtask crowdsourcing environment was useful to confirm that an implementation of workers' simple behavioral rules (according to their specific stages of life in the environment) made possible to investigate the workers' autonomous decision-making capabilities during the execution of tasks, despite the workers and tasks heterogeneity.
+It was also verified that the use of MABS for simulating a microtask crowdsourcing environment was useful to confirm that an implementation of workers' simple behavioral rules (according to their specific stages of life in the environment) made it possible to investigate the workers' autonomous decision-making capabilities during the execution of tasks, despite the workers' and tasks' heterogeneity.
 
-Although NetLogo is an excellent tool for educational purposes and for initiating studies on MABS with reactive agents, we recommend to experienced researchers the modeling and implementations of crowdsourcing environments using cognitive agents together with tools such as JaCaMo (an open source framework for multiagent programming that combines technologies for programming agents, artifacts and multi-agent organizations). The main benefits of moving this step forward are on the possibility of using other resources that are not limited by the use of reactive agents, such as the possibility to implement agent communications, agents coalitions and perfecting the tasks attribute (or environment artifacts) to analyze the workers' behavior on crowdsourcing platforms.
+Although NetLogo is an excellent tool for educational purposes and for initiating studies on MABS with reactive agents, we recommend to experienced researchers the modeling and implementation of crowdsourcing environments using cognitive agents together with tools such as JaCaMo (an open source framework for multiagent programming that combines technologies for programming agents, artifacts and multi-agent organizations). The main benefits of moving this step forward lie in the possibility of using other resources that are not limited by the use of reactive agents, such as the possibility to implement agent communications, agents' coalitions, and perfecting the tasks' attributes (or environment artifacts) to analyze the workers' behavior on crowdsourcing platforms.
 
 ## 7 Bibliography
 
@@ -397,7 +387,7 @@ Abar, S., Theodoropoulos, G. K., Lemarinier, P., & O'Hare, G. M. P. (2017). Agen
 
 Aris, H., & Din, M. M. (2016). Crowdsourcing evolution: Towards a taxonomy of crowdsourcing initiatives. In *2016 IEEE International Conference on Pervasive Computing and Communication Workshops, PerCom Workshops 2016* (pp. 1–6). IEEE. http://doi.org/10.1109/PERCOMW.2016.7457122
 
-Avegliano, P. B. (2008). *Simulação da formaçao de parcerias entre agentes baseadas no conceito de reputação* (Master's Dissertation). Universidade de São Paulo.
+Avegliano, P. B. (2008). *Simulação da formação de parcerias entre agentes baseadas no conceito de reputação* (Master's Dissertation). Universidade de São Paulo.
 
 Buecheler, T., Lonigro, R., Füchslin, R., & Pfeifer, R. (2011). Modeling and Simulating Crowdsourcing as a Complex Biological System: Human Crowds Manifesting Collective Intelligence on the Internet. *ECAL 2011. The Eleventh European Conference on the Synthesis and Simulation of Living Systems*, 109–116. Retrieved from http://mitp-web2.mit.edu/sites/default/files/titles/alife/0262297140chap20.pdf
 
@@ -437,7 +427,7 @@ Pilourdault, J., Amer-Yahia, S., Lee, D., & Roy, S. B. (2017). Motivation-Aware 
 
 Scekic, O., Dorn, C., & Dustdar, S. (2013). Simulation-based modeling and evaluation of incentive schemes in crowdsourcing environments. *Lecture Notes in Computer Science (Including Subseries Lecture Notes in Artificial Intelligence and Lecture Notes in Bioinformatics), 8185 LNCS*, 167–184. http://doi.org/10.1007/978-3-642-41030-7_11
 
-Tissue, S., & Wilensky, U. (2004). NetLogo: A simple environment for modeling complexity. *Proceedings of the International Conference on Complex Systems*, 1–10. Retrieved from http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.170.3719
+Tisue, S., & Wilensky, U. (2004). NetLogo: A simple environment for modeling complexity. *Proceedings of the International Conference on Complex Systems*, 1–10. Retrieved from http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.170.3719
 
 Tunio, M. Z., Luo, H., Wang, C., Zhao, F., Shao, W., & Pathan, Z. H. (2018). Crowdsourcing software development: Task assignment using PDDL artificial intelligence planning. *Journal of Information Processing Systems, 14*(1), 129–139. http://doi.org/10.3745/JIPS.04.0055
 

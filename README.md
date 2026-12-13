@@ -10,9 +10,9 @@ O projeto foi apresentado na **16th International Conference on Information Syst
 
 O artigo que fundamenta este simulador está disponível em [docs/original-paper](docs/original-paper):
 
-- [Versão original em inglês (PDF)](docs/original-paper/6329-21497-1-PB.pdf)
-- [Versão original em inglês (Markdown)](docs/original-paper/6329-21497-1-PB.md)
-- [Tradução completa em português (pt-BR, Markdown)](docs/original-paper/6329-21497-1-PB.pt-BR.md)
+- [Versão original em inglês (PDF)](docs/original-paper/multi-agent-based-simulation-of-a-microtask-crowdsourcing-platform-using-netlogo_en-US_original.pdf)
+- [Versão corrigida em inglês (Markdown)](docs/original-paper/multi-agent-based-simulation-of-a-microtask-crowdsourcing-platform-using-netlogo_en-US_corrected.md)
+- [Tradução corrigida em português (pt-BR, Markdown)](docs/original-paper/multi-agent-based-simulation-of-a-microtask-crowdsourcing-platform-using-netlogo_pt-BR_corrigido.md)
 
 ---
 
