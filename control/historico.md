@@ -2,6 +2,7 @@
 
 | Data | Resumo | Conferência |
 |---|---|---|
+| 2026-12-13 | Issue #1 (tradução para o inglês) encerrada como não planejada: o projeto adotou o português (pt-BR) | `gh issue list` sem issues abertas |
 | 2026-12-13 | `FindTask` refatorada em fluxo único para os quatro critérios de maximização, com comentários das etapas; issue #2 encerrada e issue #3 (TODOs) encerrada pelo `df1604d` | BehaviorSpace sem interface no NetLogo 6.0.4 com sementes fixas: saídas idênticas antes e depois (24 execuções curtas e 24 de 1500 ticks); mutação proposital detectada (`02297c5`) |
 | 2026-12-13 | Correção de referências do artigo (`en-US` e `pt-BR`): grafia "Tisue" na citação, ano do Zou, Gil e Tharayil (2014) e DOI do Martins, Zambalde e Bermejo | Fontes na web (IEEE Xplore e HICSS-52), histórico Git (`d4cc710`, `4a1b57a`) |
 | 2026-12-13 | Correções no `.nlogo` e comentários em pt-BR; tradução/correção e revisão gramatical do artigo (`en-US` e `pt-BR`) e renomeação em `docs/original-paper/`; `README.md` reorganizado (`T-001`–`T-003`) com nota de inspiração (Denis Havlik); criado `docs/challenges/README.md`; repositório atualizado para `netcrowd-2019` | NetLogo 6.0.4 (`netlogo-headless.bat`), `git grep`, `git fetch` e `git status` |
