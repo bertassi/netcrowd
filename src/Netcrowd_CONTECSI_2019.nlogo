@@ -524,247 +524,94 @@ end
 ;;--------------------------------------------------------------------------------------------------------
 
 ; Seleciona a próxima tarefa para o trabalhador informado, de acordo com o MaximizationCriterium.
-; Considera apenas tarefas dentro de WorkerTaskPerceptionRadius com dificuldade <= workerSkill.
+;
+; A escolha segue quatro etapas, iguais para todos os critérios; só a etapa 3 muda entre eles.
+;
+;   1. Candidatas: tarefas dentro do raio de percepção (WorkerTaskPerceptionRadius) cuja
+;      dificuldade não supera a habilidade do trabalhador. Com AvoidTaskExecutionConcurrence
+;      ligado, ficam de fora as tarefas que já têm um trabalhador vinculado por task_link.
+;
+;   2. Avaliação: cada candidata registra a distância até o trabalhador e a reputação que ele
+;      ganharia (valor positivo) ou perderia (valor negativo) ao executá-la (CalculateReputation).
+;
+;   3. Critério: mantém só as candidatas com o maior valor do atributo associado ao critério:
+;        "Motivation" -> maior recompensa (taskReward), pois a recompensa eleva a motivação;
+;        "Skill"      -> maior dificuldade (taskDifficulty), pois tarefas difíceis ensinam mais;
+;        "Reputation" -> maior reputação estimada na etapa 2 (taskReputation);
+;        "None"       -> nenhum filtro: todas as candidatas seguem para o desempate.
+;
+;   4. Desempate: entre as tarefas restantes, escolhe a mais próxima do trabalhador. Se houver
+;      empate também na distância, o NetLogo sorteia uma delas.
+;
+; Retorna a tarefa escolhida, ou nobody quando não há nenhuma candidata.
+;
+; Reprodutibilidade: a sequência de operações que consomem números aleatórios (o "ask" sobre as
+; candidatas, o sorteio interno de CalculateReputation e o desempate final) é a mesma da versão
+; anterior, que repetia um bloco inteiro para cada critério. Com a mesma semente (random-seed),
+; as duas versões produzem simulações idênticas.
 to-report FindTask [currentWorker]
 
-  let nearestTask 0
+  let chosenTask nobody
 
   ask currentWorker
   [
+    ; Dentro de "ask candidates" o contexto passa a ser o de cada tarefa; por isso os atributos
+    ; do trabalhador são copiados antes para variáveis locais.
     let tmpWorkerSkill workerSkill
     let tmpWorkerMotivation workerMotivation
     let tmpWorkerReputation workerReputation
-    let parameter 0
-    let tasksSet nobody
-
-    let tmpTaskDistanceFromWorker 0
-    let tmpTaskReputation 0
 
     if (debug)
     [type "----- Tasks Nearby Worker " type who print " -----"]
 
-; ############################################################################### maximize MOTIVATION ########################################################################################
+    ; ----- Etapa 1: candidatas -----
+    ; Dentro do "with", "myself" é o trabalhador que está procurando tarefa.
+    let candidates tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius) ]
 
-    ;; To maximizeMOTIVATION the worker should priorize tasks with higher REWARDS (considering his skills)
+    ; "in-task_link-neighbors" de uma tarefa são os trabalhadores já vinculados a ela.
+    if (AvoidTaskExecutionConcurrence)
+    [ set candidates candidates with [ not any? in-task_link-neighbors ] ]
+
+    ; ----- Etapa 2: avaliação -----
+    ; A reputação é calculada no momento da descoberta e fica guardada na própria tarefa,
+    ; tanto para o critério "Reputation" quanto para o log de depuração.
+    ask candidates
+    [
+      set taskDistanceFromWorker distance myself
+      set taskReputation CalculateReputation tmpWorkerMotivation tmpWorkerSkill tmpWorkerReputation taskDifficulty taskDistanceFromWorker
+
+      if (debug)
+      [type MaximizationCriterium type " - Task(" type who type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type " ; Distance from Worker=" print taskDistanceFromWorker]
+    ]
+
+    if (debug)
+    [print ""]
+
+    ; ----- Etapa 3: critério -----
+    ; Com "None", bestTasks continua sendo o conjunto inteiro de candidatas.
+    let bestTasks candidates
+
     if (MaximizationCriterium = "Motivation")
-    [
-      ifelse (AvoidTaskExecutionConcurrence)
-      [
-        ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação e que não estejam sendo executadas por outros.
-        set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius) and not any? in-task_link-neighbors]
-      ]
-      [
-        ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação.
-        set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius)]
-      ]
+    [ set bestTasks candidates with-max [ taskReward ] ]
 
-      ; Aproveito para calcular a reputação mo momento da descoberta da tarefa.
-      ask tasksSet
-      [
-        set taskDistanceFromWorker distance myself
-        set taskReputation CalculateReputation tmpWorkerMotivation tmpWorkerSkill tmpWorkerReputation taskDifficulty taskDistanceFromWorker
-
-        if (debug)
-        [type "MAX-MOTIVATION - Task(" type who type"): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type "; Distance from Worker=" print taskDistanceFromWorker]
-      ]
-
-      if (debug)
-      [print ""]
-
-      ; Do conjunto original de tarefas, pego as tarefas com a maior recompensa.
-      let agentsWithMaxReward tasksSet with-max [ taskReward ]
-
-      ; Do conjunto das tarefas com maior recompensa, desempata pelas que estão mais próximas dentro do raio de ação.
-      let agentsWithMinDistanceFromWorker agentsWithMaxReward with-min [ taskDistanceFromWorker ]
-
-      let tempNearestTask min-one-of (agentsWithMinDistanceFromWorker)
-      [
-        taskDistanceFromWorker
-      ]
-
-      if (debug)
-      [
-        if (tempNearestTask != nobody)
-        [
-          ask tempNearestTask
-          [
-            type "Best task to assign - Task(" type who type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type " ; Distance from worker=" print taskDistanceFromWorker print ""
-          ]
-        ]
-      ]
-
-      set nearestTask tempNearestTask
-    ]
-
-; ############################################################################### maximize SKILL ########################################################################################
-
-    ;; To maximizeSKILL the worker should priorize tasks with higher DIFFICULTY levels (considering his skills)
     if (MaximizationCriterium = "Skill")
-    [
-      ifelse (AvoidTaskExecutionConcurrence)
-      [
-        ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação e que não estejam sendo executadas por outros.
-        set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius) and not any? in-task_link-neighbors]
-      ]
-      [
-        ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação.
-        set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius)]
-      ]
+    [ set bestTasks candidates with-max [ taskDifficulty ] ]
 
-      ; Aproveito para calcular a reputação mo momento da descoberta da tarefa.
-      ask tasksSet
-      [
-        set taskDistanceFromWorker distance myself
-        set taskReputation CalculateReputation tmpWorkerMotivation tmpWorkerSkill tmpWorkerReputation taskDifficulty taskDistanceFromWorker
-
-        if (debug)
-        [type "MAX-SKILL - Task(" type who type"): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type "; Distance from Worker=" print taskDistanceFromWorker]
-      ]
-
-      if (debug)
-      [print ""]
-
-      ; Do conjunto original de tarefas, pego as tarefas com a maior dificuldade.
-      let agentsWithMaxDifficulty tasksSet with-max [ taskDifficulty ]
-
-      ; Do conjunto das tarefas com maior difuculdade, pego aquelas que estão mais próximas.
-      let agentsWithMinDistanceFromWorker agentsWithMaxDifficulty with-min [ taskDistanceFromWorker ]
-
-      ;; To maximizeSKILL the worker should priorize tasks with MAX difficulty (considering his skills). Pego a tarefa que possui a maior dificuldade e a menor distância.
-      let tempNearestTask min-one-of (agentsWithMinDistanceFromWorker)
-      [
-        taskDistanceFromWorker
-      ]
-
-      if (debug)
-      [
-        if (tempNearestTask != nobody)
-        [
-          ask tempNearestTask
-          [
-            type "Best task to assign - Task(" type who type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type " ; Distance from worker=" print taskDistanceFromWorker print ""
-          ]
-        ]
-      ]
-
-      set nearestTask tempNearestTask
-    ]
-
-; ############################################################################### maximize REPUTATION ########################################################################################
-
-    ;; To maximizeREPUTATION
     if (MaximizationCriterium = "Reputation")
+    [ set bestTasks candidates with-max [ taskReputation ] ]
+
+    ; ----- Etapa 4: desempate pela menor distância -----
+    ; min-one-of devolve nobody quando bestTasks está vazio.
+    set chosenTask min-one-of bestTasks [ taskDistanceFromWorker ]
+
+    if (debug and (chosenTask != nobody))
     [
-      ifelse (AvoidTaskExecutionConcurrence)
-      [
-        ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação e que não estejam sendo executadas por outros.
-        set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius) and not any? in-task_link-neighbors]
-      ]
-      [
-        ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação.
-        set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius)]
-      ]
-
-      ; Aproveito para calcular a reputação mo momento da descoberta da tarefa.
-      ask tasksSet
-      [
-        set taskDistanceFromWorker 0
-        set taskReputation 0
-
-        set taskDistanceFromWorker distance myself
-        set taskReputation CalculateReputation tmpWorkerMotivation tmpWorkerSkill tmpWorkerReputation taskDifficulty taskDistanceFromWorker
-
-        if (debug)
-        [type "MAX-REPUTATION - Task(" type who type"): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type "; Distance from Worker=" print taskDistanceFromWorker]
-
-      ]
-
-      if (debug)
-      [print ""]
-
-      ; Do conjunto original de tarefas, pego as tarefas com a maior reputação.
-      let agentsWithMaxReputation tasksSet with-max [ taskReputation ]
-
-      ; Do conjunto das tarefas com maior reputação, pego aquelas que estão mais próximas.
-      let agentsWithMinDistanceFromWorker agentsWithMaxReputation with-min [ taskDistanceFromWorker ]
-
-      ;; To maximizeREPUTATION the worker should priorize tasks with MAX EstimateReputation (considering his skills). Pego a tarefa que possui a maior reputação e a menor distância possível.
-      let tempNearestTask min-one-of (agentsWithMinDistanceFromWorker)
-      [
-        taskDistanceFromWorker
-      ]
-
-      if (debug)
-      [
-        if (tempNearestTask != nobody)
-        [
-          ask tempNearestTask
-          [
-            type "Best task to assign - Task(" type who type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type " ; Distance from worker=" print taskDistanceFromWorker print ""
-          ]
-        ]
-      ]
-
-      set nearestTask tempNearestTask
+      ask chosenTask
+      [type "Best task to assign - Task(" type who type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type " ; Distance from worker=" print taskDistanceFromWorker print ""]
     ]
-
-; ############################################################################### SEM MAXIMIZAÇÃO ########################################################################################
-
-    ; Sem critério de maximização: escolhe apenas a tarefa elegível mais próxima.
-    if (MaximizationCriterium = "None")
-    [
-        ifelse (AvoidTaskExecutionConcurrence)
-        [
-          ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação e que não estejam sendo executadas por outros.
-          set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius) and not any? in-task_link-neighbors]
-        ]
-        [
-          ; Pego todas as tarefas que podem ser executadas pelo trabalhador, mas que estejam dentro do seu raio de ação.
-          set tasksSet tasks with [ (taskDifficulty <= tmpWorkerSkill) and (distance myself <= WorkerTaskPerceptionRadius)]
-        ]
-
-      ; Aproveito para calcular a reputação mo momento da descoberta da tarefa.
-      ask tasksSet
-      [
-        set taskDistanceFromWorker 0
-        set taskReputation 0
-
-        set taskDistanceFromWorker distance myself
-        set taskReputation CalculateReputation tmpWorkerMotivation tmpWorkerSkill tmpWorkerReputation taskDifficulty taskDistanceFromWorker
-
-        if (debug)
-        [type "NO MAXIMIZATION - Task(" type who type"): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type " ; Distance from Worker=" print taskDistanceFromWorker]
-
-      ]
-
-      if (debug)
-      [print ""]
-
-      ; Simplesmente executo a tarefa mais próxima.
-      let tempNearestTask min-one-of (tasksSet)
-      [
-        taskDistanceFromWorker
-      ]
-
-      if (debug)
-      [
-        if (tempNearestTask != nobody)
-        [
-          ask tempNearestTask
-          [
-            type "Best task to assign - Task(" type who type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type taskReputation type " ; Distance from worker=" print taskDistanceFromWorker print ""
-          ]
-        ]
-      ]
-
-      set nearestTask tempNearestTask
-    ]
-
-; #######################################################################################################################################################################
-
   ]
 
-  report nearestTask
+  report chosenTask
 
 end
 
