@@ -21,7 +21,7 @@ Para rodar muitas combinações automaticamente, use o **BehaviorSpace** (menu *
 
 ## Parte 1 – Reproduzir os experimentos do artigo
 
-Os dois experimentos do [artigo original](../original-paper/multi-agent-based-simulation-of-a-microtask-crowdsourcing-platform-using-netlogo_pt-BR_corrigido.md) (Seção 4) usam os mesmos parâmetros fixos (Tabela 1 do artigo):
+Os dois experimentos do [artigo original](../original-paper/multi-agent-based-simulation-of-a-microtask-crowdsourcing-platform-using-netlogo_pt-BR_corrigido.md) (Seção 4) usam os mesmos parâmetros fixos (Tabela 1 do artigo, acrescida de `EnableTickCount = On`, sem o qual o limite de *ticks* não é aplicado):
 
 `Degrees = 30`, `WorkerTaskPerceptionRadius = 4`, `SearchNearestTask = On`, `AvoidTaskExecutionConcurrence = On`, `AdjustWorkerStep = On`, `WorkerMaxMotivation = 100`, `WorkerMaxSkill = 100`, `ForceEndlessMotivation = Off`, `EnableTickCount = On` e `MaxSimulationTicks = 1000`.
 

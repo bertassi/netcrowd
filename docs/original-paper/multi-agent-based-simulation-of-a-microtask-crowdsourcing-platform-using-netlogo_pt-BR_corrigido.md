@@ -349,7 +349,7 @@ O experimento apresentou os seguintes resultados:
 Ao executar o Experimento 1 e revisitar a **QP1 (RQ1)**, o Netcrowd forneceu os seguintes *insights* sobre retenção de trabalhadores e tempo de execução das tarefas:
 
 - Tarefas com baixa dificuldade e baixas recompensas tenderam a ser executadas relativamente rápido por trabalhadores com menor habilidade, mas levaram a médias mais baixas de motivação.
-- Tarefas com alta dificuldade e baixas recompensas demoraram mais para ser executadas, pois foi necessário esperar mais tempo até que trabalhadores habilidosos entrassem no ambiente e executassem as tarefas difíceis restantes. Devido à alta dificuldade e baixa recompensa, ocorreu alta rotatividade (*turnover*) de trabalhadores (tornando a curva do gráfico menos suave).
+- Tarefas com alta dificuldade e baixas recompensas demoraram mais para ser executadas, pois foi necessário esperar mais tempo até que trabalhadores habilidosos entrassem no ambiente e executassem as tarefas difíceis restantes. Devido à alta dificuldade e baixa recompensa, pode ocorrer alta rotatividade (*turnover*) de trabalhadores, isto é, a taxa com que trabalhadores entram e saem do ambiente (por isso a curva do gráfico é menos suave).
 - Tarefas com baixa dificuldade e altas recompensas tenderam a ser executadas mais rápido, porque mais trabalhadores (com alta ou baixa habilidade) permaneceram por mais tempo no ambiente, já que as tarefas eram fáceis e a alta recompensa mantinha sua motivação.
 - Tarefas com alta dificuldade e altas recompensas também tenderam a ser executadas relativamente rápido, pois mais trabalhadores permaneceram motivados por mais tempo no ambiente.
 
