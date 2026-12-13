@@ -2,6 +2,7 @@
 
 | Data | Resumo | Conferência |
 |---|---|---|
+| 2026-12-13 | `TaskMaxReward = 0` passa a criar tarefas não remuneradas (Experimento 2 do artigo); criado `docs/experiments/README.md` com receitas dos experimentos do artigo e novas perguntas, e o exemplo de cenário saiu do `README.md` (evidência de `T-003` atualizada) | BehaviorSpace sem interface no NetLogo 6.0.4 com sementes fixas: resultados idênticos com recompensa maior que 0 e recompensa 0 em todas as tarefas com `TaskMaxReward = 0` (`f85abaf`) |
 | 2026-12-13 | Verificação de coerência do repositório: `ExecuteTask` deixa de contar execuções falsas com concorrência permitida e o modo debug deixa de alterar a simulação; comentários restantes traduzidos; incremento 1 em `NewWorkersAmount` e `NewTasksAmount`; notas do artigo, tradução pt-BR e cenário do `README.md` corrigidos | BehaviorSpace sem interface no NetLogo 6.0.4 com sementes fixas: resultados idênticos com concorrência evitada e com debug ligado ou desligado (`6207da6`) |
 | 2026-12-13 | Issue #1 (tradução para o inglês) encerrada como não planejada: o projeto adotou o português (pt-BR) | `gh issue list` sem issues abertas |
 | 2026-12-13 | `FindTask` refatorada em fluxo único para os quatro critérios de maximização, com comentários das etapas; issue #2 encerrada e issue #3 (TODOs) encerrada pelo `df1604d` | BehaviorSpace sem interface no NetLogo 6.0.4 com sementes fixas: saídas idênticas antes e depois (24 execuções curtas e 24 de 1500 ticks); mutação proposital detectada (`02297c5`) |
