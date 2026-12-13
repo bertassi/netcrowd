@@ -121,7 +121,9 @@ netcrowd-2019/
 ├── src/
 │   └── Netcrowd_CONTECSI_2019.nlogo   # Código-fonte, interface e formas do modelo (NetLogo 6.0.4)
 ├── docs/
-│   └── original-paper/                # Artigo CONTECSI 2019 (PDF, MD original e MD em pt-BR)
+│   ├── challenges/
+│   │   └── README.md                  # Desafios e ideias de melhorias para contribuidores
+│   └── original-paper/                # Artigo CONTECSI 2019 (PDF, MD en-US e MD pt-BR)
 ├── control/
 │   ├── STATUS.md                      # Estado atual, tarefas e verificações pendentes
 │   └── historico.md                   # Registro cronológico das alterações do repositório
@@ -150,3 +152,7 @@ Simonette, M., Spina, E., & Bertassi, E. (2019). Multi-Agent-Based Simulation of
 ## Licença
 
 GNU General Public License v3.0. Consulte [LICENSE](LICENSE).
+
+---
+
+<sub>**Inspiração e referências:** Este simulador foi inspirado nos modelos em NetLogo desenvolvidos por [Denis Havlik](https://publications.ait.ac.at/en/persons/denis.havlik/) (AIT Austrian Institute of Technology; perfil no [ResearchGate](https://www.researchgate.net/profile/Denis-Havlik)), voltados a *crowdsourcing*, *crowd tasking* e gestão de voluntários em cenários de crise e observação de anomalias — em especial os modelos publicados no Modeling Commons: [Taskable volunteers 01](https://www.modelingcommons.org/models/NAIjlye5vl_eVNCunJJpC) e [Managing the Volunteers (NetLogo e HubNet)](https://www.modelingcommons.org/models/managing-the-volunteers-netlogo-and-hubnet-activit/P4z-nMv3jV93YETpTexXm). Para ideias de evolução e novos experimentos com o Netcrowd, consulte [docs/challenges/README.md](docs/challenges/README.md).</sub>
