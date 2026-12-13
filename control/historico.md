@@ -2,6 +2,7 @@
 
 | Data | Resumo | Conferência |
 |---|---|---|
+| 2026-12-13 | Artigo `en-US`: descrição de `ForceEndlessMotivation` na Tabela 1 corrigida ("Off"), notas de figura traduzidas para o inglês e "input boxes" trocado por "choosers" | Leitura frase a frase `en-US`/`pt-BR` e conferência com o código (`1a3aa2e`) |
 | 2026-12-13 | Tradução pt-BR da Discussão alinhada ao inglês ("pode ocorrer" rotatividade, com a definição) e nota sobre `EnableTickCount` na página de experimentos | Comparação seção a seção `en-US`/`pt-BR` e links internos sem quebra (`7987b20`) |
 | 2026-12-13 | `TaskMaxReward = 0` passa a criar tarefas não remuneradas (Experimento 2 do artigo); criado `docs/experiments/README.md` com receitas dos experimentos do artigo e novas perguntas, e o exemplo de cenário saiu do `README.md` (evidência de `T-003` atualizada) | BehaviorSpace sem interface no NetLogo 6.0.4 com sementes fixas: resultados idênticos com recompensa maior que 0 e recompensa 0 em todas as tarefas com `TaskMaxReward = 0` (`f85abaf`) |
 | 2026-12-13 | Verificação de coerência do repositório: `ExecuteTask` deixa de contar execuções falsas com concorrência permitida e o modo debug deixa de alterar a simulação; comentários restantes traduzidos; incremento 1 em `NewWorkersAmount` e `NewTasksAmount`; notas do artigo, tradução pt-BR e cenário do `README.md` corrigidos | BehaviorSpace sem interface no NetLogo 6.0.4 com sementes fixas: resultados idênticos com concorrência evitada e com debug ligado ou desligado (`6207da6`) |
