@@ -186,9 +186,9 @@ The microtask crowdsourcing simulation environment modeled and created in NetLog
 - **Tasks:** tasks are represented as red-painted targets with a white label showing their reward value.
 - **Patches:** Each patch is a piece of the two-dimensional grid, colored black, where workers and tasks can be placed. In the proposed simulation, a grid of 33 x 33 patches was chosen. This grid is the system where the simulation occurs.
 
-The simulation can be controlled using NetLogo's components: buttons (to initialize and execute the simulation), switches and sliders (to set values to the variables of the simulation), input boxes, monitors and plots (for displaying simulation data and graphics during the simulation).
+The simulation can be controlled using NetLogo's components: buttons (to initialize and execute the simulation), switches and sliders (to set values to the variables of the simulation), choosers, monitors and plots (for displaying simulation data and graphics during the simulation).
 
-*Figure 2 – NetLogo platform representing the crowdsourcing platform environment with workers (yellow person) and tasks (red targets) on a black patch* *(figura não incluída nesta conversão)*
+*Figure 2 – NetLogo platform representing the crowdsourcing platform environment with workers (yellow person) and tasks (red targets) on a black patch* *(figure not included in this conversion)*
 
 #### 3.3.2 Workers Modelling
 
@@ -277,7 +277,7 @@ To investigate how the dynamic behavior of reactive agents change in the microta
 | Adjust Worker Step | On | If "On", improves the workers' coordinates precision when wandering in the environment. |
 | Worker Maximum Motivation | 100 | Sets the maximum motivation value a worker might have for staying in the environment executing tasks. |
 | Worker Maximum Skill | 100 | Sets the maximum skill value a worker might have for executing tasks. |
-| Force Endless Motivation | Off | If "On", the workers' motivation decreases each time the agent wanders without executing a task. |
+| Force Endless Motivation | Off | If "Off", the workers' motivation decreases each time the agent wanders without executing a task. |
 | Max Simulation Ticks | 1000 | The maximum simulation time is measured in ticks. |
 
 *Table 1 – Invariable parameters*
@@ -319,7 +319,7 @@ The experiment had the following results:
 
 *Figure 7 – Graphs from experiment 1, simulation 4*
 
-*(Figuras 4 a 7 não incluídas nesta conversão; ver o PDF original)*
+*(Figures 4 to 7 not included in this conversion; see the original PDF)*
 
 ### 4.2 Experiment 2 – Execution of Unpaid Tasks
 
@@ -347,7 +347,7 @@ The experiment had the following results:
 
 2. Then, in simulation 1 of experiment 2, when the tasks reward was zero, and the difficulty was low, we set the simulation to occur from 0 to 8000 ticks (Figure 8a). The graph shows a very irregular workers' curve indicating that many workers were leaving and entering the system, albeit all tasks were being executed (including the ones with no reward). The no reward condition is what caused the high workers turnover (depicted as the irregular workers' curve) because workers were not being rewarded and, consequently, they did not have enough motivation to stay in the environment.
 
-   *Figure 8 – Graphs from experiment 2, simulations 1 and 2* *(figura não incluída nesta conversão)*
+   *Figure 8 – Graphs from experiment 2, simulations 1 and 2* *(figure not included in this conversion)*
 
 3. Finally, in simulation 2 of experiment 2, when the tasks reward was zero, and the difficulty was high, the simulation was set to occur from 8001 to 16000 ticks (Figure 8a). The graph shows an irregular workers' curve indicating that much more workers were leaving and entering the system, albeit all tasks were being executed. A higher task difficulty increased the workers' turnover and increased the time in which tasks had to wait to be executed by workers with higher skills.
 
