@@ -1,95 +1,92 @@
-; Global variables.
+; Variáveis globais da simulação.
 globals [
-  globalExecutedTasks
-  globalActiveTasks
-  workerColor
-  taskColor
-  taskLinkColor
-  workerSplotchColor
-  taskSplotchColor patchColor
-  workerSize
-  taskSize
-  linkSize
-  workerShape
-  taskShape
-  labelColor
-  maximizationCriteria
+  globalExecutedTasks   ; Contador acumulado de tarefas executadas
+  globalActiveTasks     ; Contador de tarefas ativas (reservado/não utilizado no fluxo atual)
+  workerColor           ; Cor padrão dos trabalhadores
+  taskColor             ; Cor padrão das tarefas
+  taskLinkColor         ; Cor padrão dos links entre trabalhador e tarefa
+  workerSplotchColor    ; Cor de destaque do raio de percepção do trabalhador
+  taskSplotchColor patchColor ; Cor de destaque da tarefa e cor padrão do fundo (patches)
+  workerSize            ; Tamanho visual dos trabalhadores
+  taskSize              ; Tamanho visual das tarefas
+  linkSize              ; Espessura visual dos links
+  workerShape           ; Forma visual dos trabalhadores
+  taskShape             ; Forma visual das tarefas
+  labelColor            ; Cor dos rótulos exibidos sobre os agentes
+  maximizationCriteria  ; Variável auxiliar global (não utilizada no fluxo atual)
 ]
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Workers' breed.
+; Definição da raça (breed) dos trabalhadores.
 breed [workers worker]
 
-; Workers' attributes.
+; Atributos individuais de cada trabalhador.
 workers-own
 [
-  workerMotivation
-  workerSkill
-  workerReputation
+  workerMotivation      ; Nível atual de motivação do trabalhador (decresce a cada passo)
+  workerSkill           ; Nível de habilidade do trabalhador (cresce ao executar tarefas)
+  workerReputation      ; Reputação acumulada do trabalhador
 ]
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Tasks' breed.
+; Definição da raça (breed) das tarefas.
 breed [tasks task]
 
-; Tasks' attributes.
+; Atributos individuais de cada tarefa.
 tasks-own
 [
-  taskDifficulty
-  taskReward
-  taskReputation
-  taskDistanceFromWorker
-  taskXCord
-  taskYCord
-  isAssigned?
+  taskDifficulty          ; Dificuldade exigida para executar a tarefa
+  taskReward              ; Recompensa em motivação oferecida ao trabalhador
+  taskReputation          ; Reputação estimada no momento da descoberta da tarefa
+  taskDistanceFromWorker  ; Distância calculada entre a tarefa e o trabalhador avaliador
+  taskXCord               ; Coordenada X inteira atribuída à tarefa
+  taskYCord               ; Coordenada Y inteira atribuída à tarefa
+  isAssigned?             ; Flag de atribuição (o controle efetivo usa task_links)
 ]
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Links' breed.
+; Definição dos links direcionados (do trabalhador para a tarefa atribuída).
 directed-link-breed [ task_links task_link ]
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to set global variables.
+; Inicializa as variáveis globais e garante valores padrão para controles da interface.
 to SetupGlobals
 
-  ; Initialize the executed tasks global counter.
+  ; Zera os contadores globais da simulação.
   set globalExecutedTasks 0
-
-  ; Initialize the active tasks global counter.
   set globalActiveTasks 0
 
-  ; Set the patch color.
+  ; Define a cor padrão dos patches (fundo do ambiente).
   set patchColor black
 
-  ; Set the workers characteristics.
+  ; Define aparência padrão dos trabalhadores.
   set workerShape "person"
   set workerColor yellow
   set workerSize 1
   set workerSplotchColor grey
 
-  ; Set the tasks characteristics.
+  ; Define aparência padrão das tarefas.
   set taskShape "target"
   set taskColor red
   set taskSize 1
   set taskSplotchColor orange
 
-  ; Set the links characteristics.
+  ; Define aparência padrão dos links.
   set taskLinkColor workerColor
   set linkSize 0.2
 
-  ; Color of all labels used in the simulation.
+  ; Define a cor dos rótulos dos agentes.
   set labelColor white
 
-  ; Maximization criteria initialization.
+  ; Inicializa variável auxiliar de critério de maximização.
   set maximizationCriteria 0
 
-  ; There were some ocasions that Netlogo set the following simulation variables to zero when the  simula-
-  ; tion file gets opened. Therefore, to avoid runtime errors at the beginning, it was decided to  initia-
-  ; lize the following variables:
+  ; Em algumas aberturas do arquivo no NetLogo, controles da interface podem iniciar zerados
+  ; ou vazios; os blocos abaixo garantem valores mínimos seguros para evitar erros em execução.
 
   if (Degrees = 0)
   [ set Degrees 30 ]
@@ -128,7 +125,7 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to set the execution environment.
+; Pinta todos os patches com a cor de fundo definida para o ambiente.
 to SetupEnvironment
 
   ask patches
@@ -138,40 +135,37 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to set initial workers.
+; Cria a população inicial de trabalhadores conforme o slider InitialWorkersAmount.
 to SetupWorkers
 
-  ; Create a certain initial workers amount according to the "InitialWorkersAmount" slider.
   createWorkers InitialWorkersAmount
 
 end
 
 ;---------------------------------------------------------------------------------------------------------
 
-; Procedue to set initial tasks.
+; Cria a população inicial de tarefas conforme o slider InitialTasksAmount.
 to SetupTasks
 
-  ; Create a certain initial tasks amount according to the "InitialTasksAmount" slider.
   createTasks InitialTasksAmount
 
 end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Modular procedure to create new workers from any part of the code.
-;; workersAmount   : Workers amount parameter (from the slider).
+; Procedimento modular para criar novos trabalhadores a partir de qualquer ponto do código.
+; workersAmount : quantidade de trabalhadores a criar.
 to CreateWorkers [workersAmount]
 
   set-default-shape workers workerShape
 
-  ; This piece of code assures that it will never exist more than 1000 workers in the environment, despite
-  ; the AddNewWorkerRate.
+  ; Garante que o total de trabalhadores no ambiente nunca ultrapasse 1000.
   if (((count workers) + workersAmount) > 1000)
   [
     set workersAmount 1000 - (count workers)
   ]
 
-  ; Create workers.
+  ; Cria os trabalhadores com atributos iniciais aleatórios dentro dos limites configurados.
   if (count workers <= 1000)
   [
     create-workers workersAmount
@@ -181,18 +175,14 @@ to CreateWorkers [workersAmount]
       set color workerColor
       set size workerSize
 
-      ; workerMotivation value between 0 to 100
+      ; Motivação e habilidade iniciais aleatórias entre 1 e os valores máximos definidos.
       set workerMotivation random WorkerMaxMotivation + 1
-
-      ; workerSkill value between 0 to 100
       set workerSkill random WorkerMaxSkill + 1
 
-      ; Reputation will increase according to the workers' performance, but always starts with  "1".  This
-      ; will affect the worker's quality output of his work. Initially, it starts at the lowest level pos-
-      ; sible. The worker should earn more reputation by working.
+      ; A reputação começa sempre no nível mínimo (1) e evolui conforme o desempenho nas tarefas.
       set workerReputation 1
 
-      ; workerMotivation and workerSkill can never be zero at the beggining of the simulation.
+      ; Garante que motivação e habilidade nunca iniciem zeradas.
       while [ (workerMotivation = 0) or (workerSkill = 0) ]
       [
         if workerMotivation = 0
@@ -202,7 +192,7 @@ to CreateWorkers [workersAmount]
         [ set workerSkill 1 ]
       ]
 
-      ; If ForceEndlessMotivation is true it makes no sense to show the workers' motivation label.
+      ; Quando ForceEndlessMotivation está ativo, não exibe o rótulo numérico de motivação.
       ifelse (ForceEndlessMotivation = true)
       [ set label "" ]
       [ set label workerMotivation ]
@@ -213,52 +203,48 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Modular procedure to create new tasks from any part of the code.
-;; tasksAmount   : Tasks amount parameter (from the slider).
+; Procedimento modular para criar novas tarefas a partir de qualquer ponto do código.
+; tasksAmount : quantidade de tarefas a criar.
 to CreateTasks [tasksAmount]
 
   set-default-shape tasks taskShape
 
-  ; This piece of code assures that it will never exist more than 1000 tasks in the environment,  despite
-  ; the AddNewTaskRate.
+  ; Garante que o total de tarefas no ambiente nunca ultrapasse 1000.
   if (((count tasks) + tasksAmount) > 1000)
   [
     set tasksAmount 1000 - (count tasks)
   ]
 
-  ; Create tasks.
+  ; Cria as tarefas em posições inteiras livres (no máximo uma tarefa por patch).
   if (count tasks <= 1000)
   [
     create-tasks tasksAmount
     [
-      ; Necessary to round the value or workers will wander erratically.
+      ; Arredonda as coordenadas para evitar desalinhamento entre trabalhador e tarefa.
       set taskXCord round random-xcor
       set taskYCord round random-ycor
 
-      ; Prevents a new task to be placed over another existing task in the environment.
+      ; Evita sobreposição: procura outro patch se já houver uma tarefa no local sorteado.
       while [any? tasks-on patch taskXCord taskYCord]
       [
         set taskXCord round random-xcor
         set taskYCord round random-ycor
       ]
 
-      ; Once a suitable xcor and ycor is found, it sets this value to the task.
       setxy taskXCord taskYCord
 
       set label-color labelColor
       set color taskColor
       set size taskSize
 
-      ; taskDifficulty value between 0 to 100
+      ; Dificuldade e recompensa iniciais aleatórias entre 1 e os valores máximos configurados.
       set taskDifficulty random TaskMaxDifficulty + 1
-
-      ; taskReward value between 0 to 100
       set taskReward random TaskMaxReward + 1
 
       set taskReputation 0
       set taskDistanceFromWorker 0
 
-      ; Values must be between 1 to TaskMaxDifficulty or TaskMaxReward.
+      ; Garante que dificuldade e recompensa sejam pelo menos 1.
       while [ (taskDifficulty = 0) or (taskReward = 0) ]
       [
         if (taskDifficulty = 0)
@@ -267,6 +253,7 @@ to CreateTasks [tasksAmount]
         if (taskReward = 0)
         [ set taskReward random TaskMaxReward + 1 ]
       ]
+      ; Exibe a recompensa da tarefa como rótulo no ambiente.
       set label taskReward
     ]
   ]
@@ -274,13 +261,11 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
+; Simula a entrada contínua de novos trabalhadores na plataforma com probabilidade AddNewWorkersRate (%).
 to AddWorkers
 
   let valor random 100
 
-  ;; O código abaixo serve para simular uma situação de "N" trabalahadores novos entrando no sistema pela primeira vez.
-  ;; Note que o código coloca um número randômico de trabalahdores em x% das vezes que é executado, conforme o slider
-  ;; "taxadeRecriacaoDeTrabalhadores".
   if (random 100) < AddNewWorkersRate
   [ CreateWorkers NewWorkersAmount ]
 
@@ -288,16 +273,11 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; The code below serves to simulate a situation where the crowdsourcing environment gets "N" new  workers
-; after a certain period of time. Note that the code places a workers random number at x% of the times it
-; executes as determined by the AddNewTasksRate slider.
+; Simula a chegada contínua de novas tarefas na plataforma com probabilidade AddNewTasksRate (%).
 to AddTasks
 
   let valor random 100
 
-  ;; O código abaixo serve para simular uma situação de "N" trabalahadores novos entrando no sistema pela primeira vez.
-  ;; Note que o código coloca um número randômico de trabalahdores em x% das vezes que é executado, conforme o slider
-  ;; "taxadeRecriacaoDeTrabalhadores".
   if (random 100) < AddNewTasksRate
   [ CreateTasks NewTasksAmount ]
 
@@ -305,7 +285,7 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure show were the workers are going.
+; Ativa ou desativa a caneta dos trabalhadores para visualizar suas trajetórias no ambiente.
 to ShowWorkerPath
 
   ifelse ShowWorkersPath
@@ -316,7 +296,7 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to make the task radius visible for debugging.
+; Destaca os patches que contêm tarefas (recurso visual de depuração).
 to MakeTaskSplotch
 
   ifelse ShowTaskSplotch
@@ -343,7 +323,7 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to make the worker PerceptionRadius visible for debugging.
+; Destaca os patches dentro do raio de percepção (WorkerTaskPerceptionRadius) de cada trabalhador.
 to MakeWorkerSplotch
 
   ifelse ShowWorkerSplotch
@@ -372,11 +352,10 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-;  Procedure for checking if it is possible to enable maximization criteria.
+; Ajusta MaximizationCriterium para "None" quando SearchNearestTask está desligado,
+; pois sem busca direcionada os trabalhadores executam tarefas aleatoriamente pelo caminho.
 to CheckMaximizationCriteria
 
-  ; If SearchNearestTask is false, it doesn't make sense to make workers choose a maximization  criterium,
-  ; since tasks will be randomly executed.
   if (SearchNearestTask = false)
   [
     set MaximizationCriterium "None"
@@ -386,15 +365,13 @@ end
 
 ;---------------------------------------------------------------------------------------------------------
 
-; Procedure to set the simulation environment.
+; Inicializa toda a simulação (botão Setup).
 to setup
 
-  ; Clear-globals, clear-ticks, clear-turtles, clear-patches, clear-drawing, clear-all-plots,  and  clear-
-  ; output.
+  ; Limpa globais, ticks, agentes, patches, desenhos, gráficos e saída.
   clear-all
 
-  ; Depending on the search task strategy and on the maximization criteria some switches must  be  setted
-  ; correctly.
+  ; Garante consistência entre SearchNearestTask e MaximizationCriterium.
   CheckMaximizationCriteria
 
   SetupGlobals
@@ -402,46 +379,43 @@ to setup
   SetupWorkers
   SetupTasks
 
-  ; Resets the tick counter to zero, sets up all plots, then updates all plots initial states.
+  ; Reinicia o contador de ticks e inicializa os gráficos.
   reset-ticks
 
 end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to execute each simulation step.
+; Executa um passo (tick) da simulação (botões Execute e Step).
 to go
 
   if (debug)
   [print "" type "##--------------------------- Step " type ticks print " ---------------------------##" print ""]
 
-  ; Depending on the search task strategy and on the maximization criteria some switches must  be  setted
-  ; correctly.
+  ; Mantém consistência do critério de maximização caso SearchNearestTask mude em execução.
   CheckMaximizationCriteria
 
-  ; These three procedures help to debug the simulation and to make the workers activity more visible.
+  ; Atualiza recursos visuais de depuração (rastros e áreas de percepção/tarefa).
   ShowWorkerPath
   MakeWorkerSplotch
   MakeTaskSplotch
 
-  ; These three procedures are responsible for commanding all workers behaviour.
+  ; Ciclo principal dos agentes: atribuir tarefas, executar tarefas e mover trabalhadores.
   AssignTask
   ExecuteTask
   MoveWorker
 
-  ; These two procedures allows us to study a crowdsourcing environment on  a  steady  state,  i.e.  when
-  ; there's a situation that eighter workers or tasks are being constantly created.
+  ; Entrada dinâmica de novos trabalhadores e tarefas (simulação em regime contínuo).
   AddWorkers
   AddTasks
 
   if (debug) [ print "" type "##------------------------- End Step " type ticks print " -------------------------##" print ""]
 
-  ; Disable the simulation maximum ticks amount.
+  ; Verifica condição de parada sem limite de ticks (para quando zerar trabalhadores ou tarefas).
   if (EnableTickCount = false)
   [
     ifelse ((count workers = 0) or (count tasks = 0))
     [
-      ; Shows why the simulation has stopped.
       if (count workers = 0) [ print "" type "#################### End of Simulation -> Reached 0 Workers in " type ticks print " ticks ####################" print ""]
       if (count tasks = 0) [ print "" type "#################### End of Simulation -> Reached 0 Tasks in " type ticks print " ticks ####################" print ""]
 
@@ -450,12 +424,11 @@ to go
     [ tick ]
   ]
 
-  ; Enable the simulation maximum ticks amount.
+  ; Verifica condição de parada com limite máximo de ticks (MaxSimulationTicks).
   if (EnableTickCount = true)
   [
     ifelse ((count workers = 0) or (count tasks = 0) or (ticks = MaxSimulationTicks))
     [
-      ; Shows why the simulation has stopped.
       if (count workers = 0) [ print "" type "#################### End of Simulation -> Reached 0 Workers in " type ticks print " ticks ####################" print ""]
       if (count tasks = 0) [ print "" type "#################### End of Simulation -> Reached 0 Tasks in " type ticks print " ticks ####################" print ""]
       if (ticks = MaxSimulationTicks) [ print "" type "#################### End of Simulation -> Reached MaxSimulationTicks in " type ticks print " ticks ####################" print ""]
@@ -473,93 +446,85 @@ end
 ;;---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ;;---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-; Procedure to calculate the worker's reputation after executing a task. Higher work motivation, skill,
-; reputation values and task difficulty values will grant better reputation scores.
+; Calcula a variação de reputação do trabalhador ao executar uma tarefa.
+; Valores maiores de motivação, habilidade, reputação atual e dificuldade geram melhor pontuação.
+; Retorna valor positivo se o trabalho for aceito ou negativo se for rejeitado.
 to-report CalculateReputation [worker_motivation worker_skill worker_current_reputation task_difficulty distance_from_task]
 
-  let skillGrade 0
-  let reputationGrade 0
+  let skillGrade 0       ; Faixa de habilidade: 1 (Novice), 2 (Associate), 3 (Senior)
+  let reputationGrade 0  ; Faixa de reputação: 1 (Novice), 2 (Associate), 3 (Senior)
 
-  ; Reputation will be a value between 0 to 10.
+  ; Pontuação logarítmica ponderada (maior peso para dificuldade da tarefa e reputação atual).
   let reputation round ln (((1 * worker_motivation) +
                     (2 * worker_skill) +
                     (3 * worker_current_reputation) +
                     (4 * task_difficulty) ) / 10)
 
-  ; Quanto mais longe, pior a reputação.
-  ; report (reputation * (1 - ( distance_from_task / WorkerTaskPerceptionRadius )))
-
-  ; Quanto mais inexperiente, pior chance de o trabalho ser ruim.
+  ; Classifica a habilidade do trabalhador em Novice (1-33), Associate (34-66) ou Senior (67-100).
   if ((1 <= worker_skill) and (worker_skill <= 33))
   [
-    ;print "" type "Worker Skill = Novice(" type worker_skill print ")"
     set skillGrade 1
-  ] ; Novice
+  ]
 
   if ((34 <= worker_skill) and (worker_skill <= 66))
   [
-    ;print "" type "Worker Skill = Associate(" type worker_skill print ")"
     set skillGrade 2
-  ]; Associate
+  ]
 
   if ((67 <= worker_skill) and (worker_skill <= 100))
   [
-    ;print "" type "Worker Skill = Senior(" type worker_skill print ")"
     set skillGrade 3
-  ]; Senior
+  ]
 
   ; // ---------------------- // ---------------------- //
 
+  ; Classifica a reputação atual do trabalhador em Novice (1-33), Associate (34-66) ou Senior (67-100).
   if ((1 <= worker_current_reputation) and (worker_current_reputation <= 33))
   [
-    ;type "Worker Reputation = Novice(" type worker_current_reputation print ")"
     set reputationGrade 1
-  ]; Novice
+  ]
 
   if ((34 <= worker_current_reputation) and (worker_current_reputation <= 66))
   [
-    ;type "Worker Reputation = Associate(" type worker_current_reputation print ")"
     set reputationGrade 2
-  ]; Associate
+  ]
 
   if ((67 <= worker_current_reputation) and (worker_current_reputation <= 100))
   [
-    ;type "Worker Reputation = Senior(" type worker_current_reputation print ")"
     set reputationGrade 3
-  ]; Senior
+  ]
 
   ; // ---------------------- // ---------------------- //
 
+  ; Regra de aceitação/rejeição do trabalho conforme a soma dos níveis de habilidade e reputação:
+  ; >= 5: sempre aceito; = 4: 50% de chance; <= 3: sempre rejeitado (reputação negativa).
   if ((skillGrade + reputationGrade) >= 5)
   [
-    ;print "Task Execution will be Accepted!" print ""
-    report reputation ; Accepts the job
+    report reputation ; Trabalho aceito
   ]
 
   if ((skillGrade + reputationGrade) = 4)
   [
     ifelse (random 100 >= 50)
     [
-      ;print "Task Execution will be Accepted!" print ""
-      report reputation ; Accepts the job
+      report reputation ; Trabalho aceito
     ]
     [
-      ;print "Task Execution will be Rejected!" print ""
-      report reputation * -1 ; Rejects the job
+      report reputation * -1 ; Trabalho rejeitado
     ]
   ]
 
   if ((skillGrade + reputationGrade) <= 3)
   [
-    ;print "Task Execution will be Rejected!" print ""
-    report reputation * -1 ; Rejects the job
+    report reputation * -1 ; Trabalho rejeitado
   ]
 
 end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to find the next task that will be executed by workers.
+; Seleciona a próxima tarefa para o trabalhador informado, de acordo com o MaximizationCriterium.
+; Considera apenas tarefas dentro de WorkerTaskPerceptionRadius com dificuldade <= workerSkill.
 to-report FindTask [currentWorker]
 
   let nearestTask 0
@@ -609,9 +574,7 @@ to-report FindTask [currentWorker]
       ; Do conjunto original de tarefas, pego as tarefas com a maior recompensa.
       let agentsWithMaxReward tasksSet with-max [ taskReward ]
 
-      ; Do conjunto das tarefas com maior recompensa, pego aquelas que estão mais próximas.
-      ; TODO: O objetivo é pegar as tarefas de maior recompensa. Nem tanto as tarefas mais próximas ( o que importa é que elas
-      ;       estejam no no raio de ação do agente.
+      ; Do conjunto das tarefas com maior recompensa, desempata pelas que estão mais próximas dentro do raio de ação.
       let agentsWithMinDistanceFromWorker agentsWithMaxReward with-min [ taskDistanceFromWorker ]
 
       let tempNearestTask min-one-of (agentsWithMinDistanceFromWorker)
@@ -745,9 +708,9 @@ to-report FindTask [currentWorker]
       set nearestTask tempNearestTask
     ]
 
-; ############################################################################### NO MAXIMIZATION ########################################################################################
+; ############################################################################### SEM MAXIMIZAÇÃO ########################################################################################
 
-    ; NO MAXIMIZATION criteria.
+    ; Sem critério de maximização: escolhe apenas a tarefa elegível mais próxima.
     if (MaximizationCriterium = "None")
     [
         ifelse (AvoidTaskExecutionConcurrence)
@@ -807,18 +770,17 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to assign tasks to workers.
+; Atribui tarefas disponíveis aos trabalhadores livres criando links direcionados (task_link).
 to AssignTask
 
-  ; Não é preciso atribuir uma tarefa quando SearchNearestTask é false pois os trabalhadores executarão as
-  ; tarefas à medida que caminham pelo ambiente.
+  ; Quando SearchNearestTask está desligado, os trabalhadores não recebem atribuição prévia:
+  ; executam as tarefas conforme as encontram aleatoriamente pelo caminho.
   if (SearchNearestTask = true)
   [
-    ; Free workers have no links attached to them.
+    ; Trabalhadores livres são aqueles sem nenhum link de saída para tarefa.
     let free_workers workers with [not any? out-task_link-neighbors]
 
-    ; Busy workers have links attached to them.
-    ; TODO: This line of code seems not necessary here. Check if we can remove.
+    ; Trabalhadores que já possuíam link antes da rodada de atribuição acima.
     let busy_workers workers with [any? out-task_link-neighbors]
 
     ask free_workers
@@ -845,9 +807,9 @@ to AssignTask
       ]
     ]
 
-    ; Código para assegurar que se o link do trabalhador com a tarefa estiver fora do raio de atuação do
-    ; trabalhador o link será desfeito.
-    ; TODO: Aparentemente esse pedaço de código nunca está sendo executado. É preciso revisar.
+    ; Código para assegurar que se o link do trabalhador com a tarefa ficar fora do raio de atuação
+    ; (por exemplo, se WorkerTaskPerceptionRadius for reduzido durante a simulação ou houver cruzamento de borda),
+    ; o link será desfeito e a cor original da tarefa restaurada.
     ask busy_workers
     [
       ask my-out-task_links
@@ -866,23 +828,23 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to make workers execute a task once it has been assigned to them.
+; Faz os trabalhadores executarem as tarefas atribuídas (SearchNearestTask = true)
+; ou quaisquer tarefas encontradas no patch atual (SearchNearestTask = false).
 to ExecuteTask
 
-  ; Though not necessary, this variable is created just to improve source code readability.
+  ; Indica se a tarefa foi efetivamente executada neste passo.
   let taskExecuted? false
 
-  ; If SearchNearestTask is true, workers will only execute tasks that were assigned to them. Thus, it  is
-  ; possible to apply different task execution maximization criteria (motivation, skill or reputation).
+  ; Com SearchNearestTask ligado, cada trabalhador ocupado só executa a tarefa ligada a ele.
   if (SearchNearestTask = true)
   [
-    ; We just need to command the busy workers, i.e. workers that have a task_link to a task.
+    ; Seleciona apenas trabalhadores ocupados (que possuem task_link de saída).
     let busy_workers workers with [any? out-task_link-neighbors]
 
     ask busy_workers
     [
-      ; Temporary variables are necessary if we wnat to access workers' and tasks' attributes in  differ-
-      ; ent contexts (worker-context; task-context; patch-context; link-context).
+      ; Variáveis temporárias necessárias para compartilhar atributos entre contextos distintos
+      ; (trabalhador, tarefa, patch e link).
       let tmpWorkerMotivation workerMotivation
       let tmpWorkerSkill workerSkill
       let tmpWorkerReputation workerReputation
@@ -897,7 +859,7 @@ to ExecuteTask
       let tmpTaskYCor 0
       let taskID 0
 
-      ; Get the worker's ID and coordinates. Note that xcor and ycor are in the worker-context.
+      ; Obtém ID e coordenadas do trabalhador (contexto do trabalhador).
       set tmpWorkerXCor xcor
       set tmpWorkerYCor ycor
       set workerID who
@@ -905,14 +867,12 @@ to ExecuteTask
       if (debug)
       [ type "Worker(" type workerID type ")- Coordinates: (" type tmpWorkerXCor type ", " type tmpWorkerYCor print ")" ]
 
-      ; If the worker has an assigned task, the out-task_link allows us to access the task attributes  of
-      ; his assigned task.
+      ; Acessa os atributos da tarefa atribuída através do link de saída.
       ask my-out-task_links
       [
-        ; Accessing the task attributes. The following piece of code enters the task-context.
         ask other-end
         [
-          ; Get the task's ID and coordinate. Note that, now, xcor and ycor are in the task-context.
+          ; Obtém ID e coordenadas da tarefa (contexto da tarefa).
           set tmpTaskXCor xcor
           set tmpTaskYCor ycor
           set taskID who
@@ -922,16 +882,12 @@ to ExecuteTask
         ]
       ]
 
-      ; This piece of code turns the workers' coordinates into a integer value,  instead  of  a  floating
-      ; point value. If workers move through the patch/environment using floating point values they  will
-      ; have problems when trying to match the task coordinates for executing them.
+      ; Arredonda a posição do trabalhador para alinhar exatamente às coordenadas inteiras da tarefa
+      ; quando ele já estiver sobre o patch correspondente.
       if ((round tmpWorkerXCor = tmpTaskXCor) and (round tmpWorkerYCor = tmpTaskYCor))
       [
-        ; If the worker is near to the task he was assigned to, the Worker gets the task coordinates.This
-        ; corrects the worker trajectory in the environment towards his assigned task.
         setxy tmpTaskXCor tmpTaskYCor
 
-        ; Update the temporary variables to be used in other contexts.
         set tmpWorkerXCor xcor
         set tmpWorkerYCor ycor
 
@@ -939,24 +895,19 @@ to ExecuteTask
         [ type "Worker(" type workerID type ") corrected its coordinates to: (" type xcor type ", " type ycor print ")"]
       ]
 
-      ; If there is a task in the same xcor and ycor coordinates where the worker is  the  task  will  be
-      ; executed. Otherwise, the worker will keep wandering in the environment until a task  be  assigned
-      ; to him.
+      ; Se o trabalhador está exatamente nas coordenadas da tarefa, tenta executá-la.
       if ((tmpWorkerXCor = tmpTaskXCor) and (tmpWorkerYCor = tmpTaskYCor))
       [
-        ; Remember that this entire source code avoids the creation of two tasks on the same patch,  which  means  that
-        ; there will be only one task in the xcor and ycor coordinates to be executed.
+        ; Como não há duas tarefas no mesmo patch, existe no máximo uma tarefa neste local.
         ask tasks-on patch xcor ycor
         [
-          ; Gets all task's attributes values to use them in another context.
           set tmpTaskDifficulty taskDifficulty
           set tmpTaskReward taskReward
           set tmpTaskReputation taskReputation
 
-          ; If the worker has the necessary skill to execute a task, he will execute it.
+          ; O trabalhador só executa a tarefa se sua habilidade for >= dificuldade da tarefa.
           if (tmpWorkerSkill >= tmpTaskDifficulty)
           [
-            ; Marks the task as executed (not necessary... that's just to improve code readability).
             set taskExecuted? true
 
             if (debug)
@@ -976,36 +927,26 @@ to ExecuteTask
               ]
             ]
 
-            ; Kills the task to indicate that it has been executed.
+            ; Remove a tarefa do ambiente para indicar que foi concluída.
             die
           ]
 
-          ; If the worker dos not have the necessary skill to execute a task, he will not execute it.
+          ; Caso o trabalhador não tenha habilidade suficiente, desfaz o vínculo e mantém a tarefa.
           if (tmpWorkerSkill < tmpTaskDifficulty)
           [
-            ; Marks the task as NOT executed (not necessary... that's just to improve code readability).
             set taskExecuted? false
-
-            ; Makes sure that the task will have its original color (not necessary... that's just to improve code readability).
             set color taskColor
-
-            ; Makes sure that no undesired link is active by killing them (not necessary... that's just to improve code readability).
             ask my-links
             [ die ]
           ]
         ]
 
-        ; If the task was marked as executed...
+        ; Atualiza contador global e atributos do trabalhador após a execução bem-sucedida.
         if (taskExecuted? = true)
         [
-          ; Update the globalExecutedTasks
           set globalExecutedTasks globalExecutedTasks + 1
 
-          ; In this simulation environment, workerSkill will always increase.  It  is  assumed  that  the
-          ; worker will never loose his skills. By default, we choosed to use a averaged  learning  curve
-          ; (based  on "ln") to indicate slow skill increases at first followed by larger  skill  increa-
-          ; ses, and  then successively smaller ones later, as the learning activity reaches  its  limit.
-          ; However, we offer 3 types of learning curves: linear, ln, and sigmoid (i.e. 1 /(1+exp(-x)) ).
+          ; Aumenta a habilidade do trabalhador conforme a curva de aprendizado selecionada (Linear, Ln ou Sigmoid).
           if (SkillLearningCurveType = "Linear")
           [
             set workerSkill ( workerSkill + tmpTaskDifficulty )
@@ -1019,33 +960,27 @@ to ExecuteTask
             set workerSkill (workerSkill + (1 / ( 1 + (exp ( (-1) * tmpTaskDifficulty ) ) ) ) )
           ]
 
-          ; The workerSkill cannot be higher than WorkerMaxSkill.
+          ; Limita workerSkill ao teto WorkerMaxSkill.
           if (workerSkill > WorkerMaxSkill)
           [ set workerSkill WorkerMaxSkill]
 
-          ; Set the workerReputation that has been calculated.
+          ; Atualiza a reputação do trabalhador e garante os limites [1, WorkerMaxReputation].
           set workerReputation workerReputation + tmpTaskReputation
 
-          ; The workerReputation cannot be higher than WorkerMaxReputation.
           if (workerReputation > WorkerMaxReputation)
           [ set workerReputation WorkerMaxReputation]
 
-          ; The workerReputation cannot be lower than 1.
           if (workerReputation < 1)
           [ set workerReputation 1]
 
-          ; In the real world, workers need to be motivated with some reward. For debuggig  purposes,  we
-          ; can turn off the motivation verification.
+          ; Recompensa a motivação do trabalhador (quando ForceEndlessMotivation está desligado).
           if (not ForceEndlessMotivation)
           [
-            ; The reward increases the worker's motivation.
             set workerMotivation workerMotivation + tmpTaskReward
 
-            ; The workerMotivation cannot be higher than WorkerMaxMotivation.
             if (workerMotivation > WorkerMaxMotivation)
             [ set workerMotivation WorkerMaxMotivation ]
 
-            ; Updates the worker's motivation label being shown in the simulation.
             set label workerMotivation
           ]
         ]
@@ -1053,8 +988,8 @@ to ExecuteTask
     ]
   ]
 
-  ; If SearchNearestTask is false, workers will execute any task they find on their  way.  Therefore,  no
-  ; task execution maximization criteria can be applied.
+  ; Com SearchNearestTask desligado, o trabalhador executa qualquer tarefa compatível
+  ; no patch por onde estiver passando (sem critério de maximização).
   if (SearchNearestTask = false)
   [
     ask workers
@@ -1090,7 +1025,6 @@ to ExecuteTask
             set tmpTaskReward taskReward
             set tmpTaskReputation CalculateReputation tmpWorkerMotivation tmpWorkerSkill tmpWorkerReputation taskDifficulty distanceFromWorker
             set taskID who
-            set taskColor yellow
 
 
             if (debug)
@@ -1178,19 +1112,14 @@ end
 
 ;;--------------------------------------------------------------------------------------------------------
 
-; Procedure to move workers in the simulation environment.
+; Movimenta todos os trabalhadores pelo ambiente e atualiza o decaimento de motivação.
 to MoveWorker
 
   ask workers
   [
-    ; If SearchNearestTask is true, workers should move towards the task assigned to them. If no task has
-    ; been assigned, workers should keep moving randomly until they find a task that they can be assigned
-    ; to.
+    ; Com SearchNearestTask ligado: segue em direção à tarefa atribuída ou vaga aleatoriamente se estiver livre.
     if (SearchNearestTask = true)
     [
-      ; If a worker has a task_link to a task, he should turn to the task pointed by the  task_link. Note
-      ; that this simulation allows only one task_link per worker per task. If a worker has no  task_link,
-      ; he should be keep moving randomly until he finds a task that can be assigned to.
       ifelse (any? out-task_link-neighbors)
       [
         face one-of out-task_link-neighbors
@@ -1202,16 +1131,17 @@ to MoveWorker
       ]
     ]
 
-    ; If SearchNearestTask is false, workers should move randomly and execute the first task they find on
-    ; their way.
+    ; Com SearchNearestTask desligado: remove links residuais (preservando as tarefas) e vaga aleatoriamente.
     if (SearchNearestTask = false)
     [
-      ; This piece of code kill all existing links if SearchNearestTask is turned from true to  false  in
-      ; the middle of an ongoing simulation.
       if (any? out-task_link-neighbors)
       [
-        ask out-task_link-neighbors
-        [ die ]
+        ask my-out-task_links
+        [
+          ask other-end
+          [ set color taskColor ]
+          die
+        ]
       ]
 
       ifelse (random 100 >= 50)
@@ -1221,30 +1151,24 @@ to MoveWorker
 
     forward 1
 
-    ; This piece of code turns the workers' coordinates into a integer value, instead of a floating point
-    ; value. If workers move through the patch/environment using floating point  values  they  will  have
-    ; problems when trying to match the task coordinates for executing them.
+    ; Opcionalmente arredonda as coordenadas do trabalhador para facilitar o encontro exato com o patch da tarefa.
     if (AdjustWorkerStep)
     [ setxy (round xcor) (round ycor) ]
 
-    ; For debugging purposes, it is possible to force the workers' motivation. If  ForceEndlessMotivation
-    ; is true, the workerMotivation value will not be decreased.
+    ; Se ForceEndlessMotivation estiver ativo, a motivação não decai e o rótulo permanece oculto.
     if (ForceEndlessMotivation = true)
     [ set label "" ]
 
-    ; If ForceEndlessMotivation is false, the workerMotivation value will be decreased. The only  way  to
-    ; increase the workers' motivation is by rewarding them after the execution of a task.
+    ; Caso contrário, cada passo reduz 1 ponto de motivação; ao chegar a 0 ou menos, o trabalhador sai da plataforma.
     if (ForceEndlessMotivation = false)
     [
       set workerMotivation workerMotivation - 1
 
-      ; If the worker's motivation is higher than "0", the workers stays in the crowdsourcing environment.
       if (workerMotivation > 0)
       [
         set label workerMotivation
       ]
 
-      ; If the worker's motivation is "0", the workers leave the crowdsourcing environment.
       if (workerMotivation <= 0)
       [ die ]
     ]
@@ -1585,7 +1509,7 @@ MONITOR
 880
 244
 Difficulty
-mean [taskDifficulty] of tasks
+ifelse-value (count tasks != 0) [ mean [taskDifficulty] of tasks ] [ 0 ]
 2
 1
 11
@@ -1596,7 +1520,7 @@ MONITOR
 880
 290
 Reward
-mean [taskReward] of tasks
+ifelse-value (count tasks != 0) [ mean [taskReward] of tasks ] [ 0 ]
 2
 1
 11
@@ -1607,7 +1531,7 @@ MONITOR
 880
 466
 Reputation
-mean [workerReputation] of workers
+ifelse-value (count workers != 0) [ mean [workerReputation] of workers ] [ 0 ]
 2
 1
 11
@@ -1618,7 +1542,7 @@ MONITOR
 880
 376
 Motivation
-mean [workerMotivation] of workers
+ifelse-value (count workers != 0) [ mean [workerMotivation] of workers ] [ 0 ]
 2
 1
 11
@@ -1629,7 +1553,7 @@ MONITOR
 880
 421
 Skill
-mean [workerSkill] of workers
+ifelse-value (count workers != 0) [ mean [workerSkill] of workers ] [ 0 ]
 2
 1
 11
@@ -1689,8 +1613,8 @@ true
 true
 "" ""
 PENS
-"Difficulty" 1.0 0 -2674135 true "" "if count workers != 0\n[plot mean [taskDifficulty] of tasks]\n"
-"Reward" 1.0 0 -10899396 true "" "if count workers != 0\n[plot mean [taskReward] of tasks]\n"
+"Difficulty" 1.0 0 -2674135 true "" "if count tasks != 0\n[plot mean [taskDifficulty] of tasks]\n"
+"Reward" 1.0 0 -10899396 true "" "if count tasks != 0\n[plot mean [taskReward] of tasks]\n"
 
 TEXTBOX
 10
@@ -1967,7 +1891,7 @@ motivation
 5.0
 true
 false
-"set-histogram-num-bars 50" "histogram [ workerMotivation ] of workers"
+"set-histogram-num-bars 50" "if count workers != 0 [ histogram [ workerMotivation ] of workers ]"
 PENS
 "default" 1.0 1 -13345367 true "" ""
 
