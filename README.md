@@ -117,7 +117,7 @@ Baseado no **Experimento 1** do artigo original, você pode comparar o efeito da
 ## Estrutura do Projeto
 
 ```text
-netcrowd/
+netcrowd-2019/
 ├── src/
 │   └── Netcrowd_CONTECSI_2019.nlogo   # Código-fonte, interface e formas do modelo (NetLogo 6.0.4)
 ├── docs/
@@ -137,7 +137,7 @@ netcrowd/
 
 **Código-fonte do simulador:**
 ```text
-Bertassi, E. (2019). Netcrowd - A Multiagent-Based Simulator of a Microtask Crowdsourcing Platform (Version 1.0) [Source Code]. Retrieved from https://github.com/bertassi/netcrowd.
+Bertassi, E. (2019). Netcrowd - A Multiagent-Based Simulator of a Microtask Crowdsourcing Platform (Version 1.0) [Source Code]. Retrieved from https://github.com/bertassi/netcrowd-2019.
 ```
 
 **Artigo científico (CONTECSI 2019):**
