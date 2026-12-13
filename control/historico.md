@@ -2,6 +2,7 @@
 
 | Data | Resumo | Conferência |
 |---|---|---|
+| 2026-12-13 | Correção de referências do artigo (`en-US` e `pt-BR`): grafia "Tisue" na citação, ano do Zou, Gil e Tharayil (2014) e DOI do Martins, Zambalde e Bermejo | Fontes na web (IEEE Xplore e HICSS-52), histórico Git (`d4cc710`, `4a1b57a`) |
 | 2026-12-13 | Correções no `.nlogo` e comentários em pt-BR; tradução/correção e revisão gramatical do artigo (`en-US` e `pt-BR`) e renomeação em `docs/original-paper/`; `README.md` reorganizado (`T-001`–`T-003`); repositório atualizado para `netcrowd-2019` | NetLogo 6.0.4 (`netlogo-headless.bat`), `git grep`, `git fetch` e `git status` |
 | 2026-12-11 | Referências à skill atualizadas para `check-project-status` | Histórico Git (`b5c747e`) |
 | 2026-11-26 | Criação do `.gitignore` mínimo e revisão do `README.md` e `STATUS.md` | Nenhum arquivo rastreado ignorado (`b99d225`, `532b44d`) |
