@@ -264,6 +264,8 @@ end
 ; Simula a entrada contínua de novos trabalhadores na plataforma com probabilidade AddNewWorkersRate (%).
 to AddWorkers
 
+  ; O valor sorteado nesta linha não é usado. A linha é mantida porque removê-la mudaria a
+  ; sequência de números aleatórios e, com ela, os resultados obtidos com uma mesma semente.
   let valor random 100
 
   if (random 100) < AddNewWorkersRate
@@ -276,6 +278,8 @@ end
 ; Simula a chegada contínua de novas tarefas na plataforma com probabilidade AddNewTasksRate (%).
 to AddTasks
 
+  ; O valor sorteado nesta linha não é usado. A linha é mantida porque removê-la mudaria a
+  ; sequência de números aleatórios e, com ela, os resultados obtidos com uma mesma semente.
   let valor random 100
 
   if (random 100) < AddNewTasksRate
@@ -690,6 +694,11 @@ to ExecuteTask
 
     ask busy_workers
     [
+      ; Reinicia o indicador a cada trabalhador. Sem isso, um trabalhador cuja tarefa sumiu neste
+      ; mesmo passo (executada por outro) herdaria o "true" do trabalhador anterior e receberia
+      ; recompensa por uma tarefa que não executou.
+      set taskExecuted? false
+
       ; Variáveis temporárias necessárias para compartilhar atributos entre contextos distintos
       ; (trabalhador, tarefa, patch e link).
       let tmpWorkerMotivation workerMotivation
@@ -757,11 +766,11 @@ to ExecuteTask
           [
             set taskExecuted? true
 
+            ; O log apenas exibe a reputação calculada na descoberta da tarefa (FindTask). Recalculá-la
+            ; aqui faria o modo debug consumir números aleatórios extras e mudar o resultado da simulação.
             if (debug)
             [
-              let distanceFromWorker distance myself
-              set tmpTaskReputation CalculateReputation tmpWorkerMotivation tmpWorkerSkill tmpWorkerReputation taskDifficulty distanceFromWorker
-              type "Worker(" type workerID type ") executed Task(" type taskID type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type tmpTaskReputation type " ; Distance from Worker=" print distanceFromWorker print ""
+              type "Worker(" type workerID type ") executed Task(" type taskID type "): Difficulty=" type taskDifficulty type " ; Reward=" type taskReward type " ; Reputation=" type tmpTaskReputation type " ; Distance from Worker=" print (distance myself) print ""
             ]
 
             ask patch xcor ycor
@@ -793,7 +802,7 @@ to ExecuteTask
         [
           set globalExecutedTasks globalExecutedTasks + 1
 
-          ; Aumenta a habilidade do trabalhador conforme a curva de aprendizado selecionada (Linear, Ln ou Sigmoid).
+          ; Aumenta a habilidade conforme a curva selecionada (detalhes no ramo SearchNearestTask = false abaixo).
           if (SkillLearningCurveType = "Linear")
           [
             set workerSkill ( workerSkill + tmpTaskDifficulty )
@@ -853,17 +862,13 @@ to ExecuteTask
 
       let distanceFromWorker 0
 
-      ; Se existir alguma tarefa onde o trabalhador estiver passando ele a executa (se possuir habilidade
-      ; para tal).
-      ; If theres a task
+      ; Se houver uma tarefa no patch por onde o trabalhador está passando, ele a executa
+      ; (desde que tenha habilidade suficiente).
       if (any? tasks-on patch xcor ycor)
       [
-        ; Lembrando que a simulação nunca coloca mais de uma tarefa no mesmo patch. Então não é preciso se preocupar
-        ; com superposição de tarefas.
+        ; CreateTasks nunca coloca duas tarefas no mesmo patch; portanto, há no máximo uma aqui.
         let currentTask tasks-on patch xcor ycor
 
-        ; Remember that this code avoids the creation of two tasks on the same patch.
-        ; Therefore, there will br only one task per patch.
         ask currentTask
         [
           ifelse (tmpWorkerSkill >= taskDifficulty)
@@ -888,8 +893,8 @@ to ExecuteTask
 
             set taskExecuted? true
 
-            ; Kills the task to indicate that it has been executed and, then, update ther worker's attri-
-            ; butes.
+            ; Remove a tarefa do ambiente para indicar que foi concluída; os atributos do
+            ; trabalhador são atualizados logo abaixo.
             die
           ]
           [
@@ -897,17 +902,18 @@ to ExecuteTask
           ]
         ]
 
-        ; If the task was marked as executed...
+        ; Atualiza contador global e atributos do trabalhador após a execução bem-sucedida.
         if (taskExecuted? = true)
         [
-          ; Update the globalExecutedTasks
           set globalExecutedTasks globalExecutedTasks + 1
 
-          ; In this simulation environment, workerSkill will always increase.  It  is  assumed  that  the
-          ; worker will never loose his skills. By default, we choosed to use a averaged  learning  curve
-          ; (based  on "ln") to indicate slow skill increases at first followed by larger  skill  increa-
-          ; ses, and  then successively smaller ones later, as the learning activity reaches  its  limit.
-          ; However, we offer 3 types of learning curves: linear, ln, and sigmoid (i.e. 1 /(1+exp(-x)) ).
+          ; A habilidade só aumenta: o modelo supõe que o trabalhador nunca perde o que aprendeu.
+          ; O ganho segue a curva escolhida em SkillLearningCurveType:
+          ;   "Linear"  -> soma a dificuldade da tarefa;
+          ;   "Ln"      -> soma ln(dificuldade): ganhos que crescem cada vez mais devagar;
+          ;   "Sigmoid" -> soma 1 / (1 + e^(-dificuldade)): ganho entre cerca de 0,73 e 1 por tarefa,
+          ;               pois a dificuldade é sempre pelo menos 1.
+          ; O valor salvo na interface é "Linear"; SetupGlobals só usa "Ln" se o seletor estiver vazio.
           if (SkillLearningCurveType = "Linear")
           [
             set workerSkill ( workerSkill + tmpTaskDifficulty )
@@ -921,33 +927,29 @@ to ExecuteTask
             set workerSkill (workerSkill + (1 / ( 1 + (exp ( (-1) * tmpTaskDifficulty ) ) ) ) )
           ]
 
-          ; The workerSkill cannot be higher than WorkerMaxSkill.
+          ; Limita workerSkill ao teto WorkerMaxSkill.
           if (workerSkill > WorkerMaxSkill)
           [ set workerSkill WorkerMaxSkill]
 
-          ; Set the workerReputation that has been calculated.
+          ; Atualiza a reputação do trabalhador e garante os limites [1, WorkerMaxReputation].
           set workerReputation workerReputation + tmpTaskReputation
 
-          ; The workerReputation cannot be higher than WorkerMaxReputation.
           if (workerReputation > WorkerMaxReputation)
           [ set workerReputation WorkerMaxReputation]
 
-          ; The workerReputation cannot be lower than 1.
           if (workerReputation < 1)
           [ set workerReputation 1]
 
-          ; In the real world, workers need to be motivated with some reward. For debuggig  purposes,  we
-          ; can turn off the motivation verification.
+          ; Recompensa a motivação do trabalhador. ForceEndlessMotivation desliga esse mecanismo
+          ; para fins de depuração.
           if (not ForceEndlessMotivation)
           [
-            ; The reward increases the worker's motivation.
             set workerMotivation workerMotivation + tmpTaskReward
 
-            ; The workerMotivation cannot be higher than WorkerMaxMotivation.
             if (workerMotivation > WorkerMaxMotivation)
             [ set workerMotivation WorkerMaxMotivation ]
 
-            ; Updates the worker's motivation label being shown in the simulation.
+            ; Atualiza o rótulo de motivação exibido sobre o trabalhador.
             set label workerMotivation
           ]
         ]
@@ -1603,7 +1605,7 @@ NewWorkersAmount
 0
 30
 0.0
-5
+1
 1
 NIL
 HORIZONTAL
@@ -1618,7 +1620,7 @@ NewTasksAmount
 0
 30
 0.0
-5
+1
 1
 NIL
 HORIZONTAL
