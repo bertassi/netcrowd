@@ -4,9 +4,9 @@
 
 | id | título | estado | depende de | indispensável | evidência |
 |---|---|---|---|---|---|
-| T-001 | Adicionar resumo dos parâmetros de simulação (README anterior, commit 4439415, seção Pendências) | TODO | | | |
-| T-002 | Documentar métricas e gráficos gerados pelo modelo (README anterior, commit 4439415, seção Pendências) | TODO | | | |
-| T-003 | Incluir exemplo de cenário e resultados esperados (README anterior, commit 4439415, seção Pendências) | TODO | | | |
+| T-001 | Adicionar resumo dos parâmetros de simulação (README anterior, commit 4439415, seção Pendências) | DONE | | | [README, Parâmetros de Simulação](../README.md#parâmetros-de-simulação) |
+| T-002 | Documentar métricas e gráficos gerados pelo modelo (README anterior, commit 4439415, seção Pendências) | DONE | | | [README, Métricas e Gráficos](../README.md#métricas-e-gráficos) |
+| T-003 | Incluir exemplo de cenário e resultados esperados (README anterior, commit 4439415, seção Pendências) | DONE | | | [README, Exemplo de Cenário e Resultados Esperados](../README.md#exemplo-de-cenário-e-resultados-esperados) |
 
 ## Verificações pendentes
 
