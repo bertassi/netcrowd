@@ -174,7 +174,7 @@ Each time workers and tasks are created, they are randomly positioned in the sys
 
 The simulation halts when there are no workers in the system or when there are no tasks in the system because all of them were executed. Workers leave the system and never return if their motivation value reaches zero (meaning they no longer intend to use the system). If there are no motivated workers in the system the simulation halts, even if there are several tasks yet to be executed.
 
-> **Implementation note:** In the final model ([src/Netcrowd_CONTECSI_2019.nlogo](../../src/Netcrowd_CONTECSI_2019.nlogo)), the implementation evolved beyond the simplified description above: initial worker motivation, initial skill, task difficulty, and task reward start from `1` (rather than `0`; with `TaskMaxReward = 0`, every task pays a reward of `1`), skill gain supports `Linear` (the value saved in the interface), `Ln`, and `Sigmoid` learning curves, and a reputation mechanism (`workerReputation` / `CalculateReputation`) was added.
+> **Implementation note:** In the final model ([src/Netcrowd_CONTECSI_2019.nlogo](../../src/Netcrowd_CONTECSI_2019.nlogo)), the implementation evolved beyond the simplified description above: initial worker motivation, initial skill, task difficulty, and task reward start from `1` (rather than `0`; the exception is `TaskMaxReward = 0`, which creates unpaid tasks, as in Experiment 2), skill gain supports `Linear` (the value saved in the interface), `Ln`, and `Sigmoid` learning curves, and a reputation mechanism (`workerReputation` / `CalculateReputation`) was added.
 
 ### 3.3 Simulation Platform
 

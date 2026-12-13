@@ -60,7 +60,7 @@ Todos os controles ficam disponíveis diretamente na aba **Interface** do modelo
 | `WorkerMaxSkill` | Slider | `1` – `100` | Teto de habilidade dos trabalhadores. |
 | `WorkerMaxReputation` | Slider | `1` – `100` | Teto de reputação dos trabalhadores. |
 | `TaskMaxDifficulty` | Slider | `1` – `100` | Dificuldade máxima sorteada para novas tarefas. |
-| `TaskMaxReward` | Slider | `0` – `100` | Recompensa máxima sorteada para novas tarefas. A recompensa sorteada é sempre pelo menos `1`; com `0`, toda tarefa paga `1`. |
+| `TaskMaxReward` | Slider | `0` – `100` | Recompensa máxima sorteada para novas tarefas. Com valor maior que `0`, a recompensa sorteada fica entre `1` e o máximo; com `0`, as tarefas não são pagas (cenário de tarefas não remuneradas). |
 
 ### Estratégia, Aprendizado e Tempo
 | Parâmetro | Tipo | Opções | Descrição |
@@ -102,15 +102,9 @@ Todos os controles ficam disponíveis diretamente na aba **Interface** do modelo
 
 ---
 
-## Exemplo de Cenário e Resultados Esperados
+## Experimentos
 
-Baseado no **Experimento 1** do artigo original, você pode comparar o efeito da recompensa na retenção de trabalhadores:
-
-1. Configure os parâmetros fixos: `InitialWorkersAmount = 50`, `InitialTasksAmount = 50`, `AddNewTasksRate = 50%`, `NewTasksAmount = 2`, `AddNewWorkersRate = 50%`, `NewWorkersAmount = 1`, `SearchNearestTask = On`, `AvoidTaskExecutionConcurrence = On`, `AdjustWorkerStep = On`, `ForceEndlessMotivation = Off`, `EnableTickCount = On` e `MaxSimulationTicks = 1000`.
-2. **Cenário A (baixa dificuldade e baixa recompensa):** ajuste `TaskMaxDifficulty = 5` e `TaskMaxReward = 5`, clique em **Setup** e **Execute**.
-   - **Resultado esperado:** as tarefas são executadas rapidamente, mas a motivação média cai e os trabalhadores deixam o ambiente, encerrando a simulação em cerca de 300 *ticks*.
-3. **Cenário B (baixa dificuldade e alta recompensa):** repita alterando apenas `TaskMaxReward = 100`.
-   - **Resultado esperado:** a motivação média sobe rapidamente, mantendo os trabalhadores na plataforma enquanto novos trabalhadores entram; as tarefas são concluídas bem mais rápido (cerca de 70 *ticks*).
+Para reproduzir os experimentos do artigo e testar novas perguntas apenas com os controles da interface, consulte [docs/experiments/README.md](docs/experiments/README.md). Para ideias que exigem alterar o modelo, consulte [docs/challenges/README.md](docs/challenges/README.md).
 
 ---
 
@@ -123,6 +117,8 @@ netcrowd-2019/
 ├── docs/
 │   ├── challenges/
 │   │   └── README.md                  # Desafios e ideias de melhorias para contribuidores
+│   ├── experiments/
+│   │   └── README.md                  # Experimentos possíveis com o modelo atual
 │   └── original-paper/                # Artigo CONTECSI 2019 (PDF, MD en-US e MD pt-BR)
 ├── control/
 │   ├── STATUS.md                      # Estado atual, tarefas e verificações pendentes

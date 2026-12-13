@@ -237,7 +237,8 @@ to CreateTasks [tasksAmount]
       set color taskColor
       set size taskSize
 
-      ; Dificuldade e recompensa iniciais aleatórias entre 1 e os valores máximos configurados.
+      ; Dificuldade e recompensa iniciais aleatórias entre 1 e os valores máximos configurados
+      ; (exceto TaskMaxReward = 0, tratado logo abaixo).
       set taskDifficulty random TaskMaxDifficulty + 1
       set taskReward random TaskMaxReward + 1
 
@@ -253,6 +254,14 @@ to CreateTasks [tasksAmount]
         if (taskReward = 0)
         [ set taskReward random TaskMaxReward + 1 ]
       ]
+
+      ; Com TaskMaxReward = 0, a tarefa não é paga: o trabalhador só a executa movido pela própria
+      ; motivação (a que trouxe ao entrar na plataforma), que não é reposta pela execução.
+      ; É o cenário de tarefas não remuneradas do Experimento 2 do artigo. O ajuste vem depois do
+      ; sorteio acima para não alterar a sequência de números aleatórios dos demais cenários.
+      if (TaskMaxReward = 0)
+      [ set taskReward 0 ]
+
       ; Exibe a recompensa da tarefa como rótulo no ambiente.
       set label taskReward
     ]

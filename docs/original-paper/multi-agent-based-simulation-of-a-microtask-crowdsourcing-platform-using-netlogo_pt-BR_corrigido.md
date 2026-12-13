@@ -174,7 +174,7 @@ Cada vez que trabalhadores e tarefas são criados, eles são posicionados aleato
 
 A simulação é encerrada quando não há mais trabalhadores no sistema ou quando não há mais tarefas no sistema porque todas foram executadas. Trabalhadores deixam o sistema e nunca retornam se seu valor de motivação chegar a zero (indicando que não pretendem mais usar o sistema). Se não houver trabalhadores motivados no sistema, a simulação para, mesmo que ainda existam diversas tarefas a serem executadas.
 
-> **Nota sobre a implementação:** Na versão final do modelo ([src/Netcrowd_CONTECSI_2019.nlogo](../../src/Netcrowd_CONTECSI_2019.nlogo)), a implementação evoluiu em relação à descrição simplificada acima: motivação inicial, habilidade inicial, dificuldade e recompensa das tarefas iniciam a partir de `1` (e não `0`; com `TaskMaxReward = 0`, toda tarefa paga recompensa `1`), o ganho de habilidade suporta as curvas `Linear` (valor salvo na interface), `Ln` e `Sigmoid`, e foi incorporado o mecanismo de reputação (`workerReputation` / `CalculateReputation`).
+> **Nota sobre a implementação:** Na versão final do modelo ([src/Netcrowd_CONTECSI_2019.nlogo](../../src/Netcrowd_CONTECSI_2019.nlogo)), a implementação evoluiu em relação à descrição simplificada acima: motivação inicial, habilidade inicial, dificuldade e recompensa das tarefas iniciam a partir de `1` (e não `0`; a exceção é `TaskMaxReward = 0`, que cria tarefas não remuneradas, como no Experimento 2), o ganho de habilidade suporta as curvas `Linear` (valor salvo na interface), `Ln` e `Sigmoid`, e foi incorporado o mecanismo de reputação (`workerReputation` / `CalculateReputation`).
 
 ### 3.3 Plataforma de Simulação
 

@@ -17,7 +17,7 @@ Os desafios estão organizados por nível de complexidade e incluem pontos levan
    - **Desafio:** Documentar *What is it?*, *How it works*, *How to use it* e *Things to try* diretamente dentro do arquivo `.nlogo`.
 
 3. **Experimentos pré-configurados no BehaviorSpace**
-   - **Contexto:** Os Experimentos 1 e 2 do artigo (Tabelas 1, 2 e 3) hoje precisam ser configurados manualmente nos *sliders*.
+   - **Contexto:** Os Experimentos 1 e 2 do artigo (Tabelas 1, 2 e 3) hoje precisam ser configurados manualmente nos *sliders*, seguindo as receitas de [docs/experiments/README.md](../experiments/README.md).
    - **Desafio:** Salvar experimentos no **BehaviorSpace** do NetLogo 6.0.4 reproduzindo os cenários do artigo com múltiplas repetições e exportação de resultados em CSV.
 
 4. **Controle de velocidade e métricas extras na interface**
